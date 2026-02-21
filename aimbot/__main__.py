@@ -10,8 +10,9 @@ from argcomplete import autocomplete
 from ultralytics.engine.results import Results
 from ultralytics.models import YOLO
 
-from .config import parse_config
+from .config import parse_config, Config
 from .debug import show_model_matches
+from .enums import EClass
 from .screenshot import screenshot_window
 
 WINDOW_NAME = 'Roblox'
@@ -37,6 +38,33 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def get_and_check_model(config: Config) -> YOLO | None:
+    """
+    Check the configuration and return a model--if appropriate.
+
+    :param config: The module configurations.
+    :return: A model object based on the requested model, or None if:
+             1. AI Runtime is disabled.
+             2. The model does not match the registered classes.
+    """
+    if not config.runtime_ai_config.is_enabled:
+        return None
+    model = YOLO(config.runtime_ai_config.model_path)
+    class_names = list(model.names.values())
+    valid_classes = [str(cls) for cls in EClass]
+    if class_names != valid_classes:
+        logging.warning(
+            'Disabling AI: Model %s '
+            'seems to support %s, '
+            'but the registered classes are: %s',
+            repr(config.runtime_ai_config.model_path.name),
+            class_names,
+            valid_classes,
+        )
+        return None
+    return model
+
+
 def main() -> None:
     """
     The main function.
@@ -47,8 +75,8 @@ def main() -> None:
         args.log_level == logging.getLevelName(logging.DEBUG)
         or config.debug.is_debug
     )
-    model = YOLO(config.runtime_ai_config.model_path)
 
+    model = get_and_check_model(config)
     stop = False
     while not stop:
         screenshot = screenshot_window(WINDOW_NAME)
@@ -57,7 +85,9 @@ def main() -> None:
             sleep(config.runtime.window_sleep)
             continue
         
-        results: list[Results] = model(screenshot)  # type: ignore
+        results: list[Results] | None = (  # type: ignore
+            model(screenshot) if model is not None else None
+        )  
         if is_debug and show_model_matches(
                 screenshot,
                 results,

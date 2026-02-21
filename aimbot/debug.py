@@ -45,7 +45,7 @@ def should_close(key: int, window_names: Iterable[EWindowName]) -> bool:
 
 
 def show_model_matches(pil_screenshot: Image,
-                       results: list[Results],
+                       results: list[Results] | None,
                        config: Config) -> ShowModelMatches:
     """
     Shows rectangles around humanoid matches
@@ -55,6 +55,8 @@ def show_model_matches(pil_screenshot: Image,
     :param config: _description_
     :return: _description_
     """
+    if results is None:
+        return ShowModelMatches(False)
     cv_screenshot = pillow_to_opencv(pil_screenshot)
     for det in results:
         if det.boxes is None:
