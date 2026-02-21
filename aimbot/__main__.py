@@ -84,10 +84,10 @@ def main() -> None:
             logging.warning("Couldn't locate window: %s", WINDOW_NAME)
             sleep(config.runtime.window_sleep)
             continue
-        
+
         results: list[Results] | None = (  # type: ignore
             model(screenshot) if model is not None else None
-        )  
+        )
         if is_debug and show_model_matches(
                 screenshot,
                 results,
