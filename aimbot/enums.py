@@ -4,6 +4,14 @@ A module containing the different enum classes.
 from enum import StrEnum, auto
 
 
+class EClass(StrEnum):
+    """
+    An enum class representing the supported classes that
+    our fine-tuned model can recognize.
+    """
+    HUMANOID = auto()
+
+
 class ECrosshair(StrEnum):
     """
     An enum class containing the Arcane Odyssey crosshairs that
