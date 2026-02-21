@@ -1,16 +1,36 @@
 """
 A module containing the different enum classes.
 """
-from enum import IntEnum, StrEnum, auto
+from enum import StrEnum, auto
 
 
-class EMode(IntEnum):
+class ECrosshair(StrEnum):
+    """
+    An enum class containing the Arcane Odyssey crosshairs that
+    are supported for detection.
+    """
+    AIMED = 'aimed.png'
+    NEUTRAL = 'neutral.png'
+
+
+class EMode(StrEnum):
     """
     An enum class representing the different recognition modes.
     """
-    AI = auto()
-    CV = auto()
-    AUTO_SHOOT = CV
+    AI = 'Artificial-Intelligence-augmented humanoid detection'
+    CV = 'Computer-Vision-based auto-shoot helper'
+
+
+class EWindowAttr(StrEnum):
+    """
+    An enum class that represents the window attributes that should
+    be accessed to create the dimensions of a window for the sake of
+    screenshots.
+    """
+    LEFT = auto()
+    TOP = auto()
+    WIDTH = auto()
+    HEIGHT = auto()
 
 
 class EWindowName(StrEnum):

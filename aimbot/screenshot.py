@@ -1,7 +1,6 @@
 """
 A module containing logic to take screenshots of a window.
 """
-from enum import StrEnum, auto
 from pathlib import Path
 
 import cv2
@@ -10,28 +9,9 @@ import pyautogui as pg
 from cv2.typing import MatLike
 from PIL.Image import Image
 from pygetwindow import Window, getWindowsWithTitle  # type: ignore
-from pyscreeze import Box
+from pyscreeze import Box, locate
 
-
-class EWindowAttr(StrEnum):
-    """
-    An enum class that represents the window attributes that should
-    be accessed to create the dimensions of a window for the sake of
-    screenshots.
-    """
-    LEFT = auto()
-    TOP = auto()
-    WIDTH = auto()
-    HEIGHT = auto()
-
-
-class ECrosshair(StrEnum):
-    """
-    An enum class containing the Arcane Odyssey crosshairs that
-    are supported for detection.
-    """
-    AIMED = 'aimed.png'
-    NEUTRAL = 'neutral.png'
+from .enums import ECrosshair, EWindowAttr
 
 
 def _get_window_attr(window: Window, attr: EWindowAttr) -> int:
@@ -89,7 +69,7 @@ def pillow_to_opencv(pil_image: Image) -> MatLike:
 
 
 def _find_crosshair(crosshair: ECrosshair,
-                    window_name: str,
+                    image: Image,
                     asset_path: Path) -> Box | None:
     """
     Look for a certain crosshair type on the screen.
@@ -104,14 +84,13 @@ def _find_crosshair(crosshair: ECrosshair,
     """
     crosshair_path = asset_path / crosshair
     assert crosshair_path.is_file()
-    return pg.locateOnWindow(
-        image=crosshair_path,
-        title=window_name,
+    return locate(
+        needleImage=crosshair_path,
+        haystackImage=image,
         grayscale=False,
     )
 
-
-def find_crosshairs(window_name: str,
+def find_crosshairs(image: Image,
                     asset_dir: Path) -> tuple[ECrosshair, Box] | None:
     """
     Find the crosshair on the screen.
@@ -125,7 +104,7 @@ def find_crosshairs(window_name: str,
     """
     assert asset_dir.is_dir()
     for crosshair in ECrosshair:
-        box = _find_crosshair(crosshair, window_name, asset_dir)
+        box = _find_crosshair(crosshair, image, asset_dir)
         if box is not None:
             return (crosshair, box)
     return None
