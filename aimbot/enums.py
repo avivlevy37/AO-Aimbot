@@ -8,10 +8,9 @@ class EMode(IntEnum):
     """
     An enum class representing the different recognition modes.
     """
-    READY = auto()
     AI = auto()
     CV = auto()
-    AUTO_SHOOT = auto()
+    AUTO_SHOOT = CV
 
 
 class EWindowName(StrEnum):
