@@ -2,6 +2,7 @@
 A module containing logic to take screenshots of a window.
 """
 from enum import StrEnum, auto
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -9,6 +10,7 @@ import pyautogui as pg
 from cv2.typing import MatLike
 from PIL.Image import Image
 from pygetwindow import Window, getWindowsWithTitle  # type: ignore
+from pyscreeze import Box
 
 
 class EWindowAttr(StrEnum):
@@ -21,6 +23,15 @@ class EWindowAttr(StrEnum):
     TOP = auto()
     WIDTH = auto()
     HEIGHT = auto()
+
+
+class ECrosshair(StrEnum):
+    """
+    An enum class containing the Arcane Odyssey crosshairs that
+    are supported for detection.
+    """
+    AIMED = 'aimed.png'
+    NEUTRAL = 'neutral.png'
 
 
 def _get_window_attr(window: Window, attr: EWindowAttr) -> int:
@@ -75,3 +86,46 @@ def pillow_to_opencv(pil_image: Image) -> MatLike:
     image = np.array(pil_image)
     image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
     return image
+
+
+def _find_crosshair(crosshair: ECrosshair,
+                    window_name: str,
+                    asset_path: Path) -> Box | None:
+    """
+    Look for a certain crosshair type on the screen.
+
+    :param crosshair: The type of the crosshair to look for
+                      (image name is derived from its value).
+    :param window_name: The name of the window in which to look for the
+                        crosshair.
+    :param asset_dir: The parent directory of the crosshair file.
+                      The directory must exist!
+    :return: The box in which the crosshair was found, or None.
+    """
+    crosshair_path = asset_path / crosshair
+    assert crosshair_path.is_file()
+    return pg.locateOnWindow(
+        image=crosshair_path,
+        title=window_name,
+        grayscale=False,
+    )
+
+
+def find_crosshairs(window_name: str,
+                    asset_dir: Path) -> tuple[ECrosshair, Box] | None:
+    """
+    Find the crosshair on the screen.
+
+    :param window_name: The name of the window in which to look for the
+                        crosshair.
+    :param asset_dir: The parent directory of the crosshair files,
+                      checked to exist.
+    :return: A tuple of the identified crosshair and where it was found,
+             or None if neither were found.
+    """
+    assert asset_dir.is_dir()
+    for crosshair in ECrosshair:
+        box = _find_crosshair(crosshair, window_name, asset_dir)
+        if box is not None:
+            return (crosshair, box)
+    return None
