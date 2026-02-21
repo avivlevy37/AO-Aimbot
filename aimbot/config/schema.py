@@ -5,8 +5,8 @@ logic within.
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import (AfterValidator, BaseModel, NonNegativeFloat,
-                      NonNegativeInt)
+from pydantic import (AfterValidator, BaseModel,  # type: ignore
+                      NonNegativeFloat, NonNegativeInt)
 
 from .validation import validate_detection_classes, validate_file_path
 
