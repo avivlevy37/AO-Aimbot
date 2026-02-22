@@ -11,8 +11,8 @@ def validate_file_path(file_path: Path) -> Path:
     Validate a file path to ensure it exists as file.
 
     :param file_path: The path value to validate.
-    :raises ValidationError: If the path doesn't point to an existing
-                             file.
+    :raises FileNotFoundError: If the path doesn't point to an existing
+                               file.
     :return: The same value.
     """
     if not file_path.is_file():
@@ -28,7 +28,7 @@ def validate_detection_classes(class_list: list[str]) -> list[str]:
     all supported classes.
 
     :param class_list: A list of class names.
-    :raise ValidationError: If an element is not a valid EClass value.
+    :raise ValueError: If an element is not a valid EClass value.
     :return: The same value.
     """
     valid_classes = [str(cls) for cls in EClass]
