@@ -24,6 +24,7 @@ class RuntimeConfig(BaseModel):
     """
     interval_sleep: NonNegativeFloat
     window_sleep: NonNegativeFloat
+    asset_dir: DirPath
 
 
 class RuntimeAIConfig(BaseModel):

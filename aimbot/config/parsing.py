@@ -8,10 +8,12 @@ from pathlib import Path
 from ..enums import EClass
 from .schema import Config, DebugConfig, RuntimeAIConfig, RuntimeConfig
 
+SCRIPT_DIR = Path(__file__).parent
 DEFAULT_CONFIG: dict[str, dict[str, object]] = {
     'Runtime': {
         'IntervalInSeconds': 0,
         'SleepIfWindowNotFound': 2,
+        'AssetDirectory': str(SCRIPT_DIR.parent.parent / 'assets'),
     },
     'Runtime.AI': {
         'IsEnabled': True,
@@ -56,6 +58,7 @@ def parse_config(config_path: Path | None = None) -> Config:
         runtime=RuntimeConfig(
             interval_sleep=parser.getfloat('Runtime', 'IntervalInSeconds'),
             window_sleep=parser.getfloat('Runtime', 'SleepIfWindowNotFound'),
+            asset_dir=parser.get('Runtime', 'AssetDirectory'),
         ),
         runtime_ai_config=RuntimeAIConfig(
             is_enabled=parser.getboolean('Runtime.AI', 'IsEnabled'),
