@@ -22,6 +22,22 @@ def validate_file_path(file_path: str) -> str:
     return file_path
 
 
+def validate_dir_path(dir_path: str) -> str:
+    """
+    Validate a path to ensure it exists as directory.
+
+    :param dir_path: The path value to validate.
+    :raises FileNotFoundError: If the path doesn't point to an existing
+                               directory.
+    :return: The same value.
+    """
+    if not Path(dir_path).is_dir():
+        raise FileNotFoundError(
+            f"{dir_path} doesn't seem to be a directory!",
+        )
+    return dir_path
+
+
 def validate_detection_classes(class_list: list[str]) -> list[str]:
     """
     Validate the comma-separated detection class to ensure they're

@@ -7,12 +7,14 @@ from typing import Annotated
 from pydantic import (AfterValidator, BaseModel, NonNegativeFloat,
                       NonNegativeInt)
 
-from .validation import validate_detection_classes, validate_file_path
+from .validation import (validate_detection_classes, validate_dir_path,
+                         validate_file_path)
 
 DetectionClasses = Annotated[
     list[str],
     AfterValidator(validate_detection_classes),
 ]
+DirPath = Annotated[str, AfterValidator(validate_dir_path)]
 FilePath = Annotated[str, AfterValidator(validate_file_path)]
 
 
