@@ -10,9 +10,10 @@ from argcomplete import autocomplete
 from ultralytics.engine.results import Results
 from ultralytics.models import YOLO
 
-from .config import parse_config, Config
+from .config import Config, parse_config
 from .debug import show_model_matches
-from .enums import EClass
+from .enums import EClass, EMode
+from .icon import create_icon
 from .screenshot import screenshot_window
 
 WINDOW_NAME = 'Roblox'
@@ -76,7 +77,16 @@ def main() -> None:
         or config.debug.is_debug
     )
 
+    # Modes are not mutually exclusive
     model = get_and_check_model(config)
+    modes: dict[EMode, bool] = {mode: False for mode in EMode}
+    icon = create_icon(
+        config=config,
+        is_ai_enabled=model is not None, 
+        mode_context=modes,
+    )
+    icon.run_detached()  # type: ignore
+
     stop = False
     while not stop:
         screenshot = screenshot_window(WINDOW_NAME)
