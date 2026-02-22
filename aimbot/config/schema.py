@@ -2,7 +2,6 @@
 A module containing the config schemas that include validation
 logic within.
 """
-from pathlib import Path
 from typing import Annotated
 
 from pydantic import (AfterValidator, BaseModel, NonNegativeFloat,
@@ -14,7 +13,7 @@ DetectionClasses = Annotated[
     list[str],
     AfterValidator(validate_detection_classes),
 ]
-FilePath = Annotated[Path, AfterValidator(validate_file_path)]
+FilePath = Annotated[str, AfterValidator(validate_file_path)]
 
 
 class RuntimeConfig(BaseModel):

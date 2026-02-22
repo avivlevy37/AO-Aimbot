@@ -59,7 +59,7 @@ def parse_config(config_path: Path | None = None) -> Config:
         ),
         runtime_ai_config=RuntimeAIConfig(
             is_enabled=parser.getboolean('Runtime.AI', 'IsEnabled'),
-            model_path=Path(parser.get('Runtime.AI', 'ModelPath')),
+            model_path=parser.get('Runtime.AI', 'ModelPath'),
             detection_classes=parser.get(
                 'Runtime.AI',
                 'DetectionClasses',

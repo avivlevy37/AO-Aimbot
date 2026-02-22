@@ -6,7 +6,7 @@ from pathlib import Path
 from ..enums import EClass
 
 
-def validate_file_path(file_path: Path) -> Path:
+def validate_file_path(file_path: str) -> str:
     """
     Validate a file path to ensure it exists as file.
 
@@ -15,7 +15,7 @@ def validate_file_path(file_path: Path) -> Path:
                                file.
     :return: The same value.
     """
-    if not file_path.is_file():
+    if not Path(file_path).is_file():
         raise FileNotFoundError(
             f"{file_path} doesn't seem to be a file!",
         )

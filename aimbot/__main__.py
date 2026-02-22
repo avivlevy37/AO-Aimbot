@@ -57,7 +57,7 @@ def get_and_check_model(config: Config) -> YOLO | None:
             'Disabling AI: Model %s '
             'seems to support %s, '
             'but the registered classes are: %s',
-            repr(config.runtime_ai_config.model_path.name),
+            repr(Path(config.runtime_ai_config.model_path).name),
             class_names,
             valid_classes,
         )
