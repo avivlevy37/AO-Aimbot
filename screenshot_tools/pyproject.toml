@@ -1,0 +1,20 @@
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = ["setuptools", "wheel"]
+
+[project]
+name = "screenshot_tools"
+description = "A Python package that should help taking screenshots of a window"
+version = "1.0.0"
+authors = [{ name = "Aviv Levy", email = "avivlevy37@gmail.com" }]
+dependencies = ["opencv-python", "pillow", "pyautogui", "pygetwindow"]
+requires-python = ">= 3.11"
+
+[project.optional-dependencies]
+dev = ["mypy", "pylint", "types-PyAutoGUI"]
+
+[tool.setuptools.package-data]
+"screenshot_tools" = ["py.typed"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
