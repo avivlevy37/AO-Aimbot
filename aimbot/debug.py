@@ -6,12 +6,11 @@ from dataclasses import dataclass
 from typing import Iterable
 
 import cv2
-from PIL.Image import Image
+from cv2.typing import MatLike
 from ultralytics.engine.results import Results
 
 from .config import Config
 from .enums import EClass, EWindowName
-from .screenshot import pillow_to_opencv
 
 ESCAPE = 27
 STOP_KEYS = {ESCAPE, ord('q')}
@@ -44,9 +43,11 @@ def should_close(key: int, window_names: Iterable[EWindowName]) -> bool:
     )
 
 
-def show_model_matches(pil_screenshot: Image,
-                       results: list[Results] | None,
-                       config: Config) -> ShowModelMatches:
+def show_model_matches(
+        screenshot: MatLike,
+        results: list[Results] | None,
+        config: Config,
+) -> ShouldCloseMatches:
     """
     Shows rectangles around humanoid matches
 
@@ -56,8 +57,7 @@ def show_model_matches(pil_screenshot: Image,
     :return: _description_
     """
     if results is None:
-        return ShowModelMatches(False)
-    cv_screenshot = pillow_to_opencv(pil_screenshot)
+        return ShouldCloseMatches(False)
     for det in results:
         if det.boxes is None:
             continue
@@ -70,13 +70,13 @@ def show_model_matches(pil_screenshot: Image,
             x1, y1, x2, y2 = xyxy
             logging.debug('Found person: (%d, %d)-(%d, %d)', *xyxy)
 
-            cv_screenshot = cv2.rectangle(
-                cv_screenshot,
+            screenshot = cv2.rectangle(
+                screenshot,
                 (x1, y1),
                 (x2, y2),
                 (0, 0, 255),
             )
-    cv2.imshow(EWindowName.PROCESSED, cv_screenshot)
+    cv2.imshow(EWindowName.PROCESSED, screenshot)
     key = cv2.waitKey(config.debug.wait_key_milliseconds)
     return ShowModelMatches(
         should_close=should_close(key, DEBUG_WINDOWS),
