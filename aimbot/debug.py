@@ -47,17 +47,17 @@ def show_model_matches(
         screenshot: MatLike,
         results: list[Results] | None,
         config: Config,
-) -> ShouldCloseMatches:
+) -> ShowModelMatches:
     """
-    Shows rectangles around humanoid matches
+    Shows rectangles around humanoid matches to the user.
 
-    :param pil_screenshot: _description_
-    :param results: _description_
-    :param config: _description_
-    :return: _description_
+    :param screenshot: The screenshot frame.
+    :param results: The detection results as yielded by the model.
+    :param config: The program's parsed configuration.
+    :return: Whether the program should terminate.
     """
     if results is None:
-        return ShouldCloseMatches(False)
+        return ShowModelMatches(False)
     for det in results:
         if det.boxes is None:
             continue
