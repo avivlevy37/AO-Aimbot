@@ -20,6 +20,7 @@ jobs:
         pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
         pip install -r requirements.txt
         pip install pylint mypy
+        pip install -e screenshot_tools
     - name: Analyzing the code with MyPy
       run: |
         echo y | mypy --install-types . || mypy .
