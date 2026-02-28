@@ -10,11 +10,12 @@ from argcomplete import autocomplete
 from ultralytics.engine.results import Results
 from ultralytics.models import YOLO
 
+from screenshot_tools import screenshot_window
+
 from .config import Config, parse_config
 from .debug import show_model_matches
 from .enums import EClass, EMode
 from .icon import create_icon
-from .screenshot import screenshot_window
 
 WINDOW_NAME = 'Roblox'
 
@@ -22,7 +23,7 @@ WINDOW_NAME = 'Roblox'
 def parse_args() -> argparse.Namespace:
     """
     Parses the arguments passed to the program execution.
-    
+
     :return: The parsed arguments.
     """
     parser = argparse.ArgumentParser(description=__doc__)

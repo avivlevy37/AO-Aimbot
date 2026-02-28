@@ -13,7 +13,7 @@ from argcomplete import autocomplete
 from PIL import Image
 from pystray import Icon  # type: ignore
 
-from aimbot.screenshot import screenshot_window
+from screenshot_tools import screenshot_window
 
 SCRIPT_DIR = Path(__file__).absolute().parent
 
@@ -21,7 +21,7 @@ SCRIPT_DIR = Path(__file__).absolute().parent
 def parse_args() -> argparse.Namespace:
     """
     Parses the arguments passed to the program execution.
-    
+
     :return: The parsed arguments.
     """
     parser = argparse.ArgumentParser(description=__doc__)
