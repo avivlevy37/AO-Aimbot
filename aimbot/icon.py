@@ -1,3 +1,8 @@
+"""
+A module containing logic creating the system tray icon for the
+Arcane Odyssey Aimbot program--including mode selection and exit
+options.
+"""
 from functools import partial
 from pathlib import Path
 
@@ -61,7 +66,8 @@ def create_menu(is_ai_enabled: bool, mode_context: dict[EMode, bool]) -> Menu:
             action=None,
             enabled=False,
         )
-    return Menu(ai_item, cv_item)
+    exit_item = MenuItem(text='Quit', action=exit)
+    return Menu(ai_item, cv_item, exit_item)
 
 
 def create_icon(
@@ -78,9 +84,10 @@ def create_icon(
     :param mode_context: A dictionary containing the mode state.
     :return: An Icon object of an aimed crosshair with a toggle menu.
     """
+    asset_dir = Path(config.runtime.asset_dir)
     return Icon(
         name=SCRIPT_DIR.parent.name,
-        icon=Image.open(Path(config.runtime.asset_dir) / ECrosshair.AIMED),
+        icon=Image.open(asset_dir / ECrosshair.AIMED),
         title='AO Aimbot',
         menu=create_menu(is_ai_enabled, mode_context),
     )
