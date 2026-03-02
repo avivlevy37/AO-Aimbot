@@ -3,6 +3,7 @@ A module containing logic creating the system tray icon for the
 Arcane Odyssey Aimbot program--including mode selection and exit
 options.
 """
+from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
 from typing import Generator
@@ -98,3 +99,20 @@ def create_icon(context: Context):
         title='AO Aimbot',
         menu=create_menu(context),
     )
+
+
+@contextmanager
+def hold_icon(context: Context) -> Generator[None, None, None]:
+    """
+    A context manager in whose scope the icon will appear.
+
+    :param context: The program runtime data with which to
+                    create the icon.
+    :see: create_icon
+    """
+    icon = create_icon(context)
+    try:
+        icon.run_detached()  # type: ignore
+        yield
+    finally:
+        icon.stop()

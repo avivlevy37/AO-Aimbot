@@ -16,7 +16,7 @@ from . import debug
 from .config import Config, parse_config
 from .context import Context
 from .enums import EClass, EMode
-from .icon import create_icon
+from .icon import hold_icon
 
 WINDOW_NAME = 'Roblox'
 
@@ -86,30 +86,31 @@ def main() -> None:
         log_level=args.log_level,
     )
 
-    while not context.should_close:
-        screenshot = screenshot_window(WINDOW_NAME)
-        if screenshot is None:
-            logging.warning("Couldn't locate window: %s", WINDOW_NAME)
-            sleep(config.runtime.window_sleep)
-            continue
-
-        printed_waiting = False
-        while not any(context.modes.values()):
-            if not printed_waiting:
-                logging.info(
-                    'All detection modes are currently disabled. Waiting...',
-                )
-                printed_waiting = True
-            sleep(config.runtime.interval_sleep)
-
-        if context.modes[EMode.AI]:
-            results: list[Results] | None = (  # type: ignore
-                model(screenshot) if model is not None
-                else None
-            )
-            debug.show_model_matches(context, screenshot, results)
-            if context.should_close:
+    with hold_icon(context):
+        while not context.should_close:
+            screenshot = screenshot_window(WINDOW_NAME)
+            if screenshot is None:
+                logging.warning("Couldn't locate window: %s", WINDOW_NAME)
+                sleep(config.runtime.window_sleep)
                 continue
+
+            printed_waiting = False
+            while not any(context.modes.values()):
+                if not printed_waiting:
+                    logging.info(
+                        'All detection modes are currently disabled. Waiting...',
+                    )
+                    printed_waiting = True
+                sleep(config.runtime.interval_sleep)
+
+            if context.modes[EMode.AI]:
+                results: list[Results] | None = (  # type: ignore
+                    model(screenshot) if model is not None
+                    else None
+                )
+                debug.show_model_matches(context, screenshot, results)
+                if context.should_close:
+                    continue
 
 
 if __name__ == '__main__':
