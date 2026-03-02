@@ -63,7 +63,7 @@ def validate_uint8(value: NonNegativeInt) -> NonNegativeInt:
     :return: The same value.
     """
     _max = np.iinfo(np.uint8).max
-    if not (0 <= value <= _max):
+    if not 0 <= value <= _max:
         raise OverflowError(
             f'Value can only be between 0-{_max}, got: {value}',
         )
