@@ -50,9 +50,12 @@ def get_and_check_model(config: Config) -> YOLO | None:
              1. AI Runtime is disabled.
              2. The model does not match the registered classes.
     """
-    if not config.runtime_ai_config.is_enabled:
+    if not config.runtime.ai.is_enabled:
         return None
-    model = YOLO(config.runtime_ai_config.model_path)
+    asset_dir = Path(config.runtime.asset_dir)
+    model_name = config.runtime.ai.model_name
+    model = YOLO(asset_dir / model_name)
+
     class_names = list(model.names.values())
     valid_classes = [str(cls) for cls in EClass]
     if class_names != valid_classes:
@@ -60,7 +63,7 @@ def get_and_check_model(config: Config) -> YOLO | None:
             'Disabling AI: Model %s '
             'seems to support %s, '
             'but the registered classes are: %s',
-            repr(Path(config.runtime_ai_config.model_path).name),
+            repr(model_name),
             class_names,
             valid_classes,
         )
