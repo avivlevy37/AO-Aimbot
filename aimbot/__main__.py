@@ -76,6 +76,7 @@ def main() -> None:
     The main function.
     """
     args = parse_args()
+    logging.basicConfig(level=args.log_level)
     config = parse_config(args.config)
 
     model = get_and_check_model(config)
