@@ -2,28 +2,19 @@
 This module includes some debugging utilities.
 """
 import logging
-from dataclasses import dataclass
 from typing import Iterable
 
 import cv2
 from cv2.typing import MatLike
 from ultralytics.engine.results import Results
 
-from .config import Config
+from .context import Context
 from .enums import EClass, EWindowName
 
 ESCAPE = 27
 STOP_KEYS = {ESCAPE, ord('q')}
 
 DEBUG_WINDOWS = (EWindowName.PROCESSED,)
-
-
-@dataclass
-class ShowModelMatches:
-    """
-    A dataclass representing the result of show_model_matches().
-    """
-    should_close: bool
 
 
 def should_close(key: int, window_names: Iterable[EWindowName]) -> bool:
@@ -44,10 +35,10 @@ def should_close(key: int, window_names: Iterable[EWindowName]) -> bool:
 
 
 def show_model_matches(
+        context: Context,
         screenshot: MatLike,
         results: list[Results] | None,
-        config: Config,
-) -> ShowModelMatches:
+) -> None:
     """
     Shows rectangles around humanoid matches to the user.
 
@@ -56,8 +47,8 @@ def show_model_matches(
     :param config: The program's parsed configuration.
     :return: Whether the program should terminate.
     """
-    if results is None:
-        return ShowModelMatches(False)
+    if not context.is_debug or results is None:
+        return
     for det in results:
         if det.boxes is None:
             continue
@@ -77,7 +68,5 @@ def show_model_matches(
                 (0, 0, 255),
             )
     cv2.imshow(EWindowName.PROCESSED, screenshot)
-    key = cv2.waitKey(config.debug.wait_key_milliseconds)
-    return ShowModelMatches(
-        should_close=should_close(key, DEBUG_WINDOWS),
-    )
+    key = cv2.waitKey(context.config.debug.wait_key_milliseconds)
+    context.should_close = should_close(key, DEBUG_WINDOWS)

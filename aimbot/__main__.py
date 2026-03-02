@@ -12,8 +12,9 @@ from ultralytics.models import YOLO
 
 from screenshot_tools import screenshot_window
 
+from . import debug
 from .config import Config, parse_config
-from .debug import show_model_matches
+from .context import Context
 from .enums import EClass, EMode
 from .icon import create_icon
 
@@ -73,39 +74,39 @@ def main() -> None:
     """
     args = parse_args()
     config = parse_config(args.config)
-    is_debug: bool = (
-        args.log_level == logging.getLevelName(logging.DEBUG)
-        or config.debug.is_debug
-    )
 
-    # Modes are not mutually exclusive
     model = get_and_check_model(config)
-    modes: dict[EMode, bool] = {mode: False for mode in EMode}
-    icon = create_icon(
+    context = Context(
         config=config,
-        is_ai_enabled=model is not None, 
-        mode_context=modes,
+        is_ai_enabled=model is not None,
+        modes={mode: False for mode in EMode},
+        log_level=args.log_level,
     )
-    icon.run_detached()  # type: ignore
 
-    stop = False
-    while not stop:
+    while not context.should_close:
         screenshot = screenshot_window(WINDOW_NAME)
         if screenshot is None:
             logging.warning("Couldn't locate window: %s", WINDOW_NAME)
             sleep(config.runtime.window_sleep)
             continue
 
-        results: list[Results] | None = (  # type: ignore
-            model(screenshot) if model is not None else None
-        )
-        if is_debug and show_model_matches(
-                screenshot,
-                results,
-                config,
-        ).should_close:
-            stop = True
-            continue
+        printed_waiting = False
+        while not any(context.modes.values()):
+            if not printed_waiting:
+                logging.info(
+                    'All detection modes are currently disabled. Waiting...',
+                )
+                printed_waiting = True
+            sleep(config.runtime.interval_sleep)
+
+        if context.modes[EMode.AI]:
+            results: list[Results] | None = (  # type: ignore
+                model(screenshot) if model is not None
+                else None
+            )
+            debug.show_model_matches(context, screenshot, results)
+            if context.should_close:
+                continue
 
 
 if __name__ == '__main__':

@@ -5,30 +5,34 @@ options.
 """
 from functools import partial
 from pathlib import Path
+from typing import Generator
 
 from PIL import Image
 from pystray import Icon, Menu, MenuItem  # type: ignore
 
-from .config import Config
+from .context import Context
 from .enums import ECrosshair, EMode
 
 SCRIPT_DIR = Path(__file__).parent
 
 
-def toggle_mode(modes: dict[EMode, bool], mode: EMode) -> None:
+def _toggle_mode(
+        *_,
+        context: Context,
+        mode: EMode,
+) -> None:
     """
     Toggle whether an aimbot mode is active or disabled.
 
-    :param modes: A context of modes pointing to their activity.
+    :param mode_context: A context of modes pointing to their activity.
     :param mode: The mode whose state to toggle.
     """
-    modes[mode] = not modes[mode]
+    context.modes[mode] = not context.modes[mode]
 
 
-def is_mode_checked(
-        _: MenuItem,
-        /,
-        modes: dict[EMode, bool],
+def _is_mode_checked(
+        *_,
+        context: Context,
         mode: EMode,
 ) -> bool:
     """
@@ -38,10 +42,20 @@ def is_mode_checked(
     :param mode: The mode whose state to retrieve.
     :return: Whether the mode is active or not.
     """
-    return modes[mode]
+    return context.modes[mode]
 
 
-def create_menu(is_ai_enabled: bool, mode_context: dict[EMode, bool]) -> Menu:
+def _quit(*_, context: Context) -> None:
+    """
+    Mark in the context that the program should be terminated.
+
+    :param context: An object containing the runtime data of
+                    the program.
+    """
+    context.should_close = True
+
+
+def create_menu(context: Context) -> Menu:
     """
     Create a menu for the system tray icon, containing the
     different detection modes.
@@ -55,39 +69,32 @@ def create_menu(is_ai_enabled: bool, mode_context: dict[EMode, bool]) -> Menu:
     ai_item, cv_item = (
         MenuItem(
             text=mode,
-            action=lambda: toggle_mode(mode_context, mode),
-            checked=partial(is_mode_checked, modes=mode_context, mode=mode),
+            action=partial(_toggle_mode, context=context, mode=mode),
+            checked=partial(_is_mode_checked, context=context, mode=mode),
         )
         for mode in (EMode.AI, EMode.CV)
     )
-    if not is_ai_enabled:
+    if not context.is_ai_enabled:
         ai_item = MenuItem(
             text=EMode.AI,
             action=None,
             enabled=False,
         )
-    exit_item = MenuItem(text='Quit', action=exit)
+    exit_item = MenuItem(text='Quit', action=partial(_quit, context=context))
     return Menu(ai_item, cv_item, exit_item)
 
 
-def create_icon(
-        config: Config,
-        is_ai_enabled: bool,
-        mode_context: dict[EMode, bool],
-):
+def create_icon(context: Context):
     """
     Create a system tray icon with a menu.
 
-    :param config: The configuration parsed by the aimbot module.
-    :param is_ai_enabled: Determines whether we should disable the
-                          AI toggle.
-    :param mode_context: A dictionary containing the mode state.
+    :param context: The runtime data of the program.
     :return: An Icon object of an aimed crosshair with a toggle menu.
     """
-    asset_dir = Path(config.runtime.asset_dir)
+    asset_dir = Path(context.config.runtime.asset_dir)
     return Icon(
         name=SCRIPT_DIR.parent.name,
         icon=Image.open(asset_dir / ECrosshair.AIMED),
         title='AO Aimbot',
-        menu=create_menu(is_ai_enabled, mode_context),
+        menu=create_menu(context),
     )
