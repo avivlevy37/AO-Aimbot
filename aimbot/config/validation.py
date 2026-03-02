@@ -6,8 +6,6 @@ from pathlib import Path
 import numpy as np
 from pydantic import NonNegativeFloat, NonNegativeInt
 
-from ..enums import EClass
-
 
 def validate_file_path(file_path: str) -> str:
     """
@@ -39,24 +37,6 @@ def validate_dir_path(dir_path: str) -> str:
             f"{dir_path} doesn't seem to be a directory!",
         )
     return dir_path
-
-
-def validate_detection_classes(class_list: list[str]) -> list[str]:
-    """
-    Validate the comma-separated detection class to ensure they're
-    all supported classes.
-
-    :param class_list: A list of class names.
-    :raise ValueError: If an element is not a valid EClass value.
-    :return: The same value.
-    """
-    valid_classes = [str(cls) for cls in EClass]
-    for cls in class_list:
-        if cls not in valid_classes:
-            raise ValueError(
-                f'{cls!r} is not a valid class! Options are: {valid_classes}',
-            )
-    return class_list
 
 
 def validate_fraction(value: NonNegativeFloat) -> NonNegativeFloat:
