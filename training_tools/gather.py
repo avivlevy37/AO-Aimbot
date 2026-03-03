@@ -9,7 +9,9 @@ from pathlib import Path
 from threading import Thread
 from time import sleep
 
+import cv2
 from argcomplete import autocomplete
+from cv2.typing import MatLike
 from PIL import Image
 from pystray import Icon  # type: ignore
 
@@ -44,7 +46,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def save_screenshot(screenshot: Image.Image, output_dir: Path) -> None:
+def save_screenshot(screenshot: MatLike, output_dir: Path) -> None:
     """
     A helper function that saves a screenshot into the destination
     directory.
@@ -55,7 +57,7 @@ def save_screenshot(screenshot: Image.Image, output_dir: Path) -> None:
     """
     name = DateTime.now().strftime('%Y%m%d@%H%M%S')
     image_path = output_dir / f'{name}.png'
-    screenshot.save(image_path)
+    cv2.imwrite(image_path, screenshot)
 
 
 def main() -> None:
