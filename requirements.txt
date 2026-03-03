@@ -63,13 +63,10 @@ types-defusedxml==0.7.0.20250822
 types-gevent==25.9.0.20251228
 types-greenlet==3.3.0.20251206
 types-networkx==3.6.1.20260210
-types-openpyxl==3.1.5.20250919
 types-protobuf==6.32.1.20251210
 types-psutil==7.2.2.20260130
 types-PyAutoGUI==0.9.3.20241230
 types-PyScreeze==1.0.1.20250801
-types-PySocks==1.7.1.20251001
-types-python-dateutil==2.9.0.20260302
 types-pytz==2025.2.0.20251108
 types-pywin32==311.0.0.20251008
 types-PyYAML==6.0.12.20250915
@@ -78,7 +75,6 @@ types-setuptools==82.0.0.20260210
 types-tabulate==0.9.0.20241207
 types-tensorflow==2.18.0.20260121
 types-tqdm==4.67.3.20260205
-types-xlrd==2.0.0.20251020
 typing-inspection==0.4.2
 typing_extensions==4.15.0
 ultralytics==8.4.14
