@@ -75,10 +75,11 @@ def main() -> None:
 
     icon = Icon(
         name=__file__,
-        icon=Image.open(SCRIPT_DIR / 'assets' / 'screenshot.ico'),
+        icon=Image.open(SCRIPT_DIR.parent / 'assets' / 'screenshot.ico'),
         title='Periodic Screenshots',
     )
-    icon.run_detached()  # type: ignore
+    icon_thread = Thread(target=icon.run, daemon=True)  # type: ignore
+    icon_thread.start()
 
     while True:
         screenshot = screenshot_window(args.window_name)
