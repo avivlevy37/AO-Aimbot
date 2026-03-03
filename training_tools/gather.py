@@ -88,7 +88,7 @@ def main() -> None:
             target=save_screenshot,
             args=(screenshot, output_dir),
         )
-        thread.run()
+        thread.start()
         sleep(args.interval_seconds)
 
 
