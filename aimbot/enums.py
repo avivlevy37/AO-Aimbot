@@ -1,7 +1,18 @@
 """
 A module containing the different enum classes.
 """
-from enum import StrEnum, auto
+from enum import IntEnum, StrEnum, auto
+
+
+class EAxis(IntEnum):
+    """
+    An enum class representing the indices of the different axes
+    of OpenCV images.
+    """
+    Y = 0
+    X = 1
+    CHANNELS = 2
+    COLOR = CHANNELS
 
 
 class EClass(StrEnum):
