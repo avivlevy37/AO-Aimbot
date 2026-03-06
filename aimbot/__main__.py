@@ -16,6 +16,7 @@ from screenshot_tools import screenshot_window
 from . import debug
 from .config import Config, parse_config
 from .context import Context
+from .crosshair_finder import CrosshairFinder
 from .enums import EClass, EMode
 from .icon import create_icon
 
@@ -81,6 +82,7 @@ def main() -> None:
     config = parse_config(args.config)
 
     model = get_and_check_model(config)
+    finder = CrosshairFinder(config)
     context = Context(
         config=config,
         is_ai_enabled=model is not None,
@@ -117,6 +119,16 @@ def main() -> None:
             debug.show_model_matches(context, screenshot, results)
             if context.should_close:
                 continue
+
+        if context.modes[EMode.CV]:
+            result = finder.identify_crosshair(screenshot)
+            if result is None:
+                continue
+            debug.show_template_matches(context, screenshot, result)
+            if context.should_close:
+                continue
+
+        sleep(config.runtime.interval_sleep)
 
 
 if __name__ == '__main__':
