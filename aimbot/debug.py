@@ -5,11 +5,11 @@ import logging
 from typing import Iterable
 
 import cv2
-from cv2.typing import MatLike
+from cv2.typing import MatLike, Point
 from ultralytics.engine.results import Results
 
 from .context import Context
-from .enums import EClass, EWindowName
+from .enums import EClass, ECrosshair, EWindowName
 
 ESCAPE = 27
 STOP_KEYS = {ESCAPE, ord('q')}
@@ -22,6 +22,7 @@ def should_close(key: int, window_names: Iterable[EWindowName]) -> bool:
     Check whether the user has interacted with OpenCV's debugging
     windows in a way that indicates that the program should be
     terminated.
+
     :param key: The key returned by cv2.waitKey().
     :param window_names: A subset of the registered windows that
                          should be tested for having been closed.
@@ -41,11 +42,11 @@ def show_model_matches(
 ) -> None:
     """
     Shows rectangles around humanoid matches to the user.
+    Will update context to stop running, see should_close().
 
     :param screenshot: The screenshot frame.
     :param results: The detection results as yielded by the model.
     :param config: The program's parsed configuration.
-    :return: Whether the program should terminate.
     """
     if not context.is_debug or results is None:
         return
@@ -68,5 +69,38 @@ def show_model_matches(
                 (0, 0, 255),
             )
     cv2.imshow(EWindowName.PROCESSED, screenshot)
+    key = cv2.waitKey(context.config.debug.wait_key_milliseconds)
+    context.should_close = should_close(key, DEBUG_WINDOWS)
+
+
+def show_template_matches(
+        context: Context,
+        screenshot: MatLike,
+        match: tuple[ECrosshair, Point],
+) -> None:
+    """
+    Display where the crosshair was found using CV and template
+    matching.
+    Will update context to stop running, see should_close()
+
+    :param context: The runtime data of the program.
+    :param screenshot: The most recent screenshot that was processed.
+    :param match: The result as returned by
+                  CrosshairFinder.identify_crosshair().
+    """
+    if not context.is_debug:
+        return
+    crosshair, point = match
+    if crosshair != ECrosshair.AIMED:
+        return
+    logging.debug('Found aimed crosshair at: %s', point)
+    processed = cv2.circle(
+        screenshot,
+        point,
+        5,
+        (0, 0, 255),
+        5,
+    )
+    cv2.imshow(EWindowName.PROCESSED, processed)
     key = cv2.waitKey(context.config.debug.wait_key_milliseconds)
     context.should_close = should_close(key, DEBUG_WINDOWS)
