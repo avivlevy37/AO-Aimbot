@@ -11,6 +11,7 @@ from .debug import DebugConfig
 from .runtime import RuntimeConfig
 from .runtime.ai import AIConfig
 from .runtime.cv import CVConfig
+from .runtime.cv.canny import CannyConfig
 from .runtime.cv.templating import TemplatingConfig
 from .schema import Config
 
@@ -29,6 +30,10 @@ DEFAULT_CONFIG: dict[str, dict[str, object]] = {
         'IsEnabled': True,
         'ModelName': 'yolov8n.pt',
         'DetectionClasses': ','.join([EClass.HUMANOID]),
+    },
+    'Runtime.CV.Canny': {
+        'MinThreshold': 66,
+        'MaxThreshold': 200,
     },
     'Runtime.CV.Templating': {
         'MinScale': 0.5,
@@ -93,6 +98,16 @@ def parse_config(config_path: Path | None = None) -> Config:
                 ).split(','),
             ),
             cv=CVConfig(
+                canny=CannyConfig(
+                    min_threshold=parser.getint(
+                        'Runtime.CV.Canny',
+                        'MinThreshold',
+                    ),
+                    max_threshold=parser.getint(
+                        'Runtime.CV.Canny',
+                        'MaxThreshold',
+                    ),
+                ),
                 templating=TemplatingConfig(
                     min_scale=parser.getfloat(
                         'Runtime.CV.Templating',
