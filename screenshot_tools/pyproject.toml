@@ -4,9 +4,7 @@ requires = ["setuptools", "wheel"]
 
 [project]
 name = "screenshot_tools"
-description = "A Python package that should help taking screenshots of a window"
 version = "1.0.0"
-authors = [{ name = "Aviv Levy", email = "avivlevy37@gmail.com" }]
 dependencies = ["opencv-python", "pillow", "pyautogui", "pygetwindow"]
 requires-python = ">= 3.11"
 
