@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 project(screenshot_tools LANGUAGES CXX)
 
 find_package(Boost COMPONENTS safe_numerics CONFIG REQUIRED)
-find_package(Python3 COMPONENTS Interpreter Development CONFIG REQUIRED)
+find_package(Python3 COMPONENTS Development REQUIRED)
 find_package(cppwinrt CONFIG REQUIRED)
 find_package(pybind11 CONFIG REQUIRED)
 
