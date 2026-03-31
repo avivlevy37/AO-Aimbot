@@ -8,3 +8,18 @@ target_link_libraries(_handle_interface INTERFACE
         Microsoft::CppWinRT
 )
 add_library(ScreenshotTools::Handles::IHandle ALIAS _handle_interface)
+
+
+# Depends on ScreenshotTools::Handles::IHandle
+add_library(_window
+        WindowHandle.cpp
+)
+target_sources(_window PUBLIC
+        FILE_SET HEADERS
+        FILES WindowHandle.h
+)
+target_link_libraries(_window PUBLIC
+        ScreenshotTools::Handles::IHandle
+        windowsapp
+)
+add_library(ScreenshotTools::Handles::Window ALIAS _window)
