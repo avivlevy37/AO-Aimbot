@@ -11,6 +11,21 @@ add_library(ScreenshotTools::Handles::IHandle ALIAS _handle_interface)
 
 
 # Depends on ScreenshotTools::Handles::IHandle
+add_library(_monitor
+        MonitorHandle.cpp
+)
+target_sources(_monitor PUBLIC
+        FILE_SET HEADERS
+        FILES MonitorHandle.h
+)
+target_link_libraries(_monitor PUBLIC
+        ScreenshotTools::Handles::IHandle
+        windowsapp
+)
+add_library(ScreenshotTools::Handles::Monitor ALIAS _monitor)
+
+
+# Depends on ScreenshotTools::Handles::IHandle
 add_library(_window
         WindowHandle.cpp
 )
