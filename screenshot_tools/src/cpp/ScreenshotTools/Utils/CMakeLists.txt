@@ -1,3 +1,11 @@
+add_library(_bgra INTERFACE)
+target_sources(_bgra INTERFACE
+        FILE_SET HEADERS
+        FILES BGRA.h
+)
+add_library(ScreenshotTools::Utils::BGRA ALIAS _bgra)
+
+
 add_library(_winrt_initializer
         WinRTInitializer.cpp
 )
