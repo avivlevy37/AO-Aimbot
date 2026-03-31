@@ -20,23 +20,16 @@ jobs:
     steps:
     - uses: actions/checkout@v4
       with:
-        fetch-depth: 0
         submodules: true
-
-    - name: Export GitHub Actions cache environment variables
-      uses: actions/github-script@v7
-      with:
-        script: |
-          core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
-          core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
 
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
+        cache: pip
 
     - name: Set up vcpkg
-      run: "${{ github.workspace }}/vcpkg/bootstrap-vcpkg.bat"
+      run: .\vcpkg\bootstrap-vcpkg.bat
 
     - name: Cache Virtual Environment
       id: cache-venv
@@ -44,27 +37,28 @@ jobs:
       with:
         path: .venv
         key: |
-          ${{ runner.os }}-${{ matrix.python-version }}-venv-${{ hashFiles('**/requirements.txt', 'screenshot_tools/**/*') }}
+          ${{ runner.os }}-venv-${{ hashFiles('**/requirements.txt') }}
         restore-keys: |
-          ${{ runner.os }}-${{ matrix.python-version }}-venv-
+          ${{ runner.os }}-venv-
 
     - name: Install dependencies
       if: steps.cache-venv.outputs.cache-hit != 'true'
       run: |
         python -m venv .venv
-        .venv\Scripts\activate
         
-        python -m pip install --upgrade pip
-        pip install torch torchvision --index-url https://pytorch.org
-        pip install -r requirements.txt pylint mypy clang-format
+        .venv\Scripts\python -m pip install --upgrade pip
+        .venv\Scripts\pip install torch torchvision --index-url https://pytorch.org
+        .venv\Scripts\pip install -r requirements.txt
+        .venv\Scripts\pip install pylint mypy clang-format
         
         cd screenshot_tools 
         pip install .
 
-    - name: Add venv to PATH
+    - name: Install screenshot_tools
       run: |
-        echo "${{ github.workspace }}/.venv/Scripts" >> $GITHUB_PATH
-        echo "VIRTUAL_ENV=${{ github.workspace }}/.venv" >> $GITHUB_ENV
+        .venv\Scripts\pip install .\screenshot_tools
+      env:
+        VCPKG_ROOT: ${{ github.workspace }}/vcpkg
 
     - name: C++ Format Check (clang-format)
       run: |
