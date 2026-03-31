@@ -6,6 +6,18 @@ target_sources(_bgra INTERFACE
 add_library(ScreenshotTools::Utils::BGRA ALIAS _bgra)
 
 
+add_library(_mapper INTERFACE)
+target_sources(_mapper INTERFACE
+        FILE_SET HEADERS
+        FILES Mapper.h
+)
+target_link_libraries(_mapper INTERFACE
+        d3d11
+        Microsoft::CppWinRT
+)
+add_library(ScreenshotTools::Utils::Mapper ALIAS _mapper)
+
+
 add_library(_winrt_initializer
         WinRTInitializer.cpp
 )
