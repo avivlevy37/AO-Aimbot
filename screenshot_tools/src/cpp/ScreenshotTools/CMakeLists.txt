@@ -5,7 +5,7 @@ add_subdirectory(Utils)
 add_subdirectory(Capture)
 
 
-# Depends on Handles/ + Utils/
+# Depends on Capture/ + Handles/ + Utils/
 add_subdirectory(Bindings)
 
 
