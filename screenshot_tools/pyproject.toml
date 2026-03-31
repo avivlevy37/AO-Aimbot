@@ -15,4 +15,4 @@ dev = ["mypy", "pylint", "types-PyAutoGUI"]
 "screenshot_tools" = ["py.typed"]
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["src/python"]
