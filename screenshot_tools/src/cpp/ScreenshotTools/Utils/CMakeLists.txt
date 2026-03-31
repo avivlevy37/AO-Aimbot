@@ -1,0 +1,14 @@
+add_library(_winrt_initializer
+        WinRTInitializer.cpp
+)
+target_sources(_winrt_initializer PUBLIC
+        FILE_SET HEADERS
+        FILES WinRTInitializer.h
+)
+target_compile_features(_winrt_initializer PUBLIC
+        cxx_std_23
+)
+target_link_libraries(_winrt_initializer PUBLIC
+        Microsoft::CppWinRT
+)
+add_library(ScreenshotTools::Utils::WinRTInitializer ALIAS _winrt_initializer)
