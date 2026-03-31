@@ -38,6 +38,7 @@ jobs:
 
     - name: Set up vcpkg
       run: |
+        mkdir -p "${{ github.workspace }}/vcpkg_cache"
         if (!(Test-Path "${{ github.workspace }}/vcpkg/vcpkg.exe")) {
           & "${{ github.workspace }}/vcpkg/bootstrap-vcpkg.bat"
         }
