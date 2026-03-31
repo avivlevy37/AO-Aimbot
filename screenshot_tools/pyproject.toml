@@ -1,6 +1,6 @@
 [build-system]
-build-backend = "setuptools.build_meta"
-requires = ["setuptools", "wheel"]
+requires = ["scikit-build-core", "pybind11"]
+build-backend = "scikit_build_core.build"
 
 [project]
 name = "screenshot-tools"
@@ -11,8 +11,5 @@ requires-python = ">= 3.11"
 [project.optional-dependencies]
 dev = ["mypy", "pylint", "types-PyAutoGUI"]
 
-[tool.setuptools.package-data]
-"screenshot_tools" = ["py.typed"]
-
-[tool.setuptools.packages.find]
-where = ["src/python"]
+[tool.scikit-build]
+wheel.packages = ["src/python/screenshot_tools"]
