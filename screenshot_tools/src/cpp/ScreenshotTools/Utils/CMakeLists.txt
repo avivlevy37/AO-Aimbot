@@ -18,6 +18,17 @@ target_link_libraries(_mapper INTERFACE
 add_library(ScreenshotTools::Utils::Mapper ALIAS _mapper)
 
 
+add_library(_staging_textures INTERFACE)
+target_sources(_staging_textures INTERFACE
+        FILE_SET HEADERS
+        FILES StagingTextures.hpp
+)
+target_link_libraries(_staging_textures INTERFACE
+        d3d11
+)
+add_library(ScreenshotTools::Utils::StagingTextures ALIAS _staging_textures)
+
+
 add_library(_winrt_initializer
         WinRTInitializer.cpp
 )
