@@ -47,7 +47,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: .venv
-        key: ${{ runner.os }}-${{ matrix.python-version }}-venv-${{ hashFiles('**/requirements.txt', '**/vcpkg.json') }}
+        key: ${{ runner.os }}-${{ matrix.python-version }}-venv-${{ hashFiles('**/requirements.txt', 'screenshot_tools/**/*') }}
         restore-keys: |
           ${{ runner.os }}-${{ matrix.python-version }}-venv-
 
