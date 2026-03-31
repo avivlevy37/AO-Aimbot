@@ -26,4 +26,4 @@ add_link_options(
         $<$<CONFIG:Release>:/OPT:ICF>
 )
 
-add_subdirectory(src/cpp)
+add_subdirectory(src/cpp/ScreenshotTools)
