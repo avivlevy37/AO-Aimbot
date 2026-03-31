@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+env:
+  VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
+  VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg_cache
+  CMAKE_TOOLCHAIN_FILE: ${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        submodules: true
+
+    - name: Export GitHub Actions cache environment variables
+      uses: actions/github-script@v7
+      with:
+        script: |
+          core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
+          core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Set up vcpkg
+      run: |
+        if (!(Test-Path "${{ github.workspace }}/vcpkg/vcpkg.exe")) {
+          & "${{ github.workspace }}/vcpkg/bootstrap-vcpkg.bat"
+        }
+
+    - name: Cache Virtual Environment
+      id: cache-venv
+      uses: actions/cache@v4
+      with:
+        path: .venv
+        key: ${{ runner.os }}-${{ matrix.python-version }}-venv-${{ hashFiles('**/requirements.txt', '**/vcpkg.json') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ matrix.python-version }}-venv-
+
+    - name: Install dependencies
+      if: steps.cache-venv.outputs.cache-hit != 'true'
+      run: |
+        python -m venv .venv
+        .venv\Scripts\activate
+        python -m pip install --upgrade pip
+        pip install torch torchvision --index-url https://pytorch.org
+        pip install -r requirements.txt pylint mypy clang-format
+        # This triggers the heavy C++ build; vcpkg will use the binary cache if available
+        pip install -e screenshot_tools
+
+    - name: Add venv to PATH
+      run: |
+        echo "${{ github.workspace }}/.venv/Scripts" >> $GITHUB_PATH
+        echo "VIRTUAL_ENV=${{ github.workspace }}/.venv" >> $GITHUB_ENV
+
+    - name: C++ Format Check (clang-format)
+      run: |
+        # Checks all .cpp and .h files in screenshot_tools
+        Get-ChildItem -Include *.cpp,*.h -Recurse | ForEach-Object { clang-format --dry-run --Werror $_.FullName }
+
+    - name: Analyzing Python with MyPy/PyLint
+      run: |
+        mypy .
+        pylint $(git ls-files '*.py')
