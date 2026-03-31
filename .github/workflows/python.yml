@@ -28,7 +28,6 @@ jobs:
       run: |
         git submodule update --init --recursive
         cd vcpkg
-        git fetch --unshallow
         ${{ github.workspace }}/vcpkg/bootstrap-vcpkg.sh
     - name: Install dependencies
       run: |
