@@ -43,12 +43,23 @@ jobs:
           & "${{ github.workspace }}/vcpkg/bootstrap-vcpkg.bat"
         }
 
+    - name: Cache VCPKG
+      id: cache-vcpkg
+      uses: actions/cache@v4
+      with:
+        path: ${{ github.workspace }}/vcpkg_cache
+        key: |
+          vcpkg-${{ runner.os }}-${{ hashFiles('screenshot_tools/vcpkg.json') }}
+        restore-keys: |
+          vcpkg-${{ runner.os }}-
+
     - name: Cache Virtual Environment
       id: cache-venv
       uses: actions/cache@v4
       with:
         path: .venv
-        key: ${{ runner.os }}-${{ matrix.python-version }}-venv-${{ hashFiles('**/requirements.txt', 'screenshot_tools/**/*') }}
+        key: |
+          ${{ runner.os }}-${{ matrix.python-version }}-venv-${{ hashFiles('**/requirements.txt', 'screenshot_tools/**/*') }}
         restore-keys: |
           ${{ runner.os }}-${{ matrix.python-version }}-venv-
 
