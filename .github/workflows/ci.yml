@@ -60,7 +60,7 @@ jobs:
         pip install torch torchvision --index-url https://pytorch.org
         pip install -r requirements.txt pylint mypy clang-format
         # This triggers the heavy C++ build; vcpkg will use the binary cache if available
-        pip install -e screenshot_tools
+        pip install screenshot_tools
 
     - name: Add venv to PATH
       run: |
