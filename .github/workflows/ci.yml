@@ -8,7 +8,6 @@ on:
 
 env:
   VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
-  VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg_cache
   CMAKE_TOOLCHAIN_FILE: ${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake
 
 jobs:
@@ -37,21 +36,7 @@ jobs:
         python-version: ${{ matrix.python-version }}
 
     - name: Set up vcpkg
-      run: |
-        mkdir -p "${{ github.workspace }}/vcpkg_cache"
-        if (!(Test-Path "${{ github.workspace }}/vcpkg/vcpkg.exe")) {
-          & "${{ github.workspace }}/vcpkg/bootstrap-vcpkg.bat"
-        }
-
-    - name: Cache VCPKG
-      id: cache-vcpkg
-      uses: actions/cache@v4
-      with:
-        path: ${{ github.workspace }}/vcpkg_cache
-        key: |
-          vcpkg-${{ runner.os }}-${{ hashFiles('screenshot_tools/vcpkg.json') }}
-        restore-keys: |
-          vcpkg-${{ runner.os }}-
+      run: "${{ github.workspace }}/vcpkg/bootstrap-vcpkg.bat"
 
     - name: Cache Virtual Environment
       id: cache-venv
