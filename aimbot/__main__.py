@@ -1,6 +1,4 @@
-"""
-The entrypoint to this module.
-"""
+"""The entrypoint to this module."""
 
 import argparse
 import logging
@@ -25,8 +23,7 @@ WINDOW_NAME = "Roblox"
 
 
 def parse_args() -> argparse.Namespace:
-    """
-    Parses the arguments passed to the program execution.
+    """Parses the arguments passed to the program execution.
 
     :return: The parsed arguments.
     """
@@ -45,8 +42,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def get_and_check_model(config: Config) -> YOLO | None:
-    """
-    Check the configuration and return a model--if appropriate.
+    """Check the configuration and return a model--if appropriate.
 
     :param config: The module configurations.
     :return: A model object based on the requested model, or None if:
@@ -75,9 +71,7 @@ def get_and_check_model(config: Config) -> YOLO | None:
 
 
 def main() -> None:
-    """
-    The main function.
-    """
+    """The main function."""
     args = parse_args()
     logging.basicConfig(level=args.log_level)
     config = parse_config(args.config)

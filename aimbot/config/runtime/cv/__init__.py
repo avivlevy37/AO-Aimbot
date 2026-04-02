@@ -1,6 +1,4 @@
-"""
-A subpackage representing the Runtime.CV section of the config.
-"""
+"""A subpackage representing the Runtime.CV section of the config."""
 
 from .schema import CVConfig
 

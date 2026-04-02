@@ -1,7 +1,4 @@
-"""
-A subpackage representing the Runtime.CV.Templating
-section of the config.
-"""
+"""A subpackage representing the Runtime.CV.Templating section of the config."""
 
 from .schema import TemplatingConfig
 

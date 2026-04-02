@@ -1,8 +1,5 @@
-"""
-A module containing logic creating the system tray icon for the
-Arcane Odyssey Aimbot program--including mode selection and exit
-options.
-"""
+"""A module containing logic creating the system tray icon for the Arcane Odyssey Aimbot
+program--including mode selection and exit options."""
 
 from functools import partial
 from pathlib import Path
@@ -21,8 +18,7 @@ def _toggle_mode(
     context: Context,
     mode: EMode,
 ) -> None:
-    """
-    Toggle whether an aimbot mode is active or disabled.
+    """Toggle whether an aimbot mode is active or disabled.
 
     :param mode_context: A context of modes pointing to their activity.
     :param mode: The mode whose state to toggle.
@@ -35,8 +31,7 @@ def _is_mode_checked(
     context: Context,
     mode: EMode,
 ) -> bool:
-    """
-    Check whether a mode is currently active.
+    """Check whether a mode is currently active.
 
     :param modes: A context of modes pointing to their activity.
     :param mode: The mode whose state to retrieve.
@@ -46,25 +41,19 @@ def _is_mode_checked(
 
 
 def _quit(*_, context: Context) -> None:
-    """
-    Mark in the context that the program should be terminated.
+    """Mark in the context that the program should be terminated.
 
-    :param context: An object containing the runtime data of
-                    the program.
+    :param context: An object containing the runtime data of the program.
     """
     context.should_close = True
 
 
 def create_menu(context: Context) -> Menu:
-    """
-    Create a menu for the system tray icon, containing the
-    different detection modes.
+    """Create a menu for the system tray icon, containing the different detection modes.
 
-    :param is_ai_enabled: Determines whether we should disable the
-                          AI toggle.
+    :param is_ai_enabled: Determines whether we should disable the AI toggle.
     :param mode_context: A dictionary containing the mode state.
-    :return: A Menu object containing the different interactable
-             items.
+    :return: A Menu object containing the different interactable items.
     """
     ai_item, cv_item = (
         MenuItem(
@@ -85,8 +74,7 @@ def create_menu(context: Context) -> Menu:
 
 
 def create_icon(context: Context):
-    """
-    Create a system tray icon with a menu.
+    """Create a system tray icon with a menu.
 
     :param context: The runtime data of the program.
     :return: An Icon object of an aimed crosshair with a toggle menu.

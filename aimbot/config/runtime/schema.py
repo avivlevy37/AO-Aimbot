@@ -1,6 +1,4 @@
-"""
-A module containing the schema of the 'Runtime' section of the config.
-"""
+"""A module containing the schema of the 'Runtime' section of the config."""
 
 from pydantic import BaseModel, NonNegativeFloat
 
@@ -10,9 +8,7 @@ from .cv import CVConfig
 
 
 class RuntimeConfig(BaseModel):
-    """
-    A model representing the 'Runtime' section of the config.
-    """
+    """A model representing the 'Runtime' section of the config."""
 
     ai: AIConfig
     cv: CVConfig

@@ -1,6 +1,4 @@
-"""
-This module includes some debugging utilities.
-"""
+"""This module includes some debugging utilities."""
 
 import logging
 from typing import Iterable
@@ -19,16 +17,13 @@ DEBUG_WINDOWS = (EWindowName.PROCESSED,)
 
 
 def should_close(key: int, window_names: Iterable[EWindowName]) -> bool:
-    """
-    Check whether the user has interacted with OpenCV's debugging
-    windows in a way that indicates that the program should be
-    terminated.
+    """Check whether the user has interacted with OpenCV's debugging windows in a way
+    that indicates that the program should be terminated.
 
     :param key: The key returned by cv2.waitKey().
-    :param window_names: A subset of the registered windows that
-                         should be tested for having been closed.
-    :return: Whether the user has indicated that they would like to
-             close the program.
+    :param window_names: A subset of the registered windows that should be tested for
+        having been closed.
+    :return: Whether the user has indicated that they would like to close the program.
     """
     return key & 0xFF in STOP_KEYS or any(
         cv2.getWindowProperty(window, cv2.WND_PROP_VISIBLE) < 1
@@ -41,9 +36,8 @@ def show_model_matches(
     screenshot: MatLike,
     results: list[Results] | None,
 ) -> None:
-    """
-    Shows rectangles around humanoid matches to the user.
-    Will update context to stop running, see should_close().
+    """Shows rectangles around humanoid matches to the user. Will update context to stop
+    running, see should_close().
 
     :param screenshot: The screenshot frame.
     :param results: The detection results as yielded by the model.
@@ -79,15 +73,12 @@ def show_template_matches(
     screenshot: MatLike,
     match: tuple[ECrosshair, Point],
 ) -> None:
-    """
-    Display where the crosshair was found using CV and template
-    matching.
-    Will update context to stop running, see should_close()
+    """Display where the crosshair was found using CV and template matching. Will update
+    context to stop running, see should_close()
 
     :param context: The runtime data of the program.
     :param screenshot: The most recent screenshot that was processed.
-    :param match: The result as returned by
-                  CrosshairFinder.identify_crosshair().
+    :param match: The result as returned by CrosshairFinder.identify_crosshair().
     """
     if not context.is_debug:
         return

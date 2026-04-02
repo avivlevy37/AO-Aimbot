@@ -1,6 +1,4 @@
-"""
-A module containing custom validation logic and functions.
-"""
+"""A module containing custom validation logic and functions."""
 
 from pathlib import Path
 
@@ -9,12 +7,10 @@ from pydantic import NonNegativeFloat, NonNegativeInt
 
 
 def validate_file_path(file_path: str) -> str:
-    """
-    Validate a file path to ensure it exists as file.
+    """Validate a file path to ensure it exists as file.
 
     :param file_path: The path value to validate.
-    :raises FileNotFoundError: If the path doesn't point to an existing
-                               file.
+    :raises FileNotFoundError: If the path doesn't point to an existing file.
     :return: The same value.
     """
     if not Path(file_path).is_file():
@@ -25,12 +21,10 @@ def validate_file_path(file_path: str) -> str:
 
 
 def validate_dir_path(dir_path: str) -> str:
-    """
-    Validate a path to ensure it exists as directory.
+    """Validate a path to ensure it exists as directory.
 
     :param dir_path: The path value to validate.
-    :raises FileNotFoundError: If the path doesn't point to an existing
-                               directory.
+    :raises FileNotFoundError: If the path doesn't point to an existing directory.
     :return: The same value.
     """
     if not Path(dir_path).is_dir():
@@ -41,9 +35,7 @@ def validate_dir_path(dir_path: str) -> str:
 
 
 def validate_fraction(value: NonNegativeFloat) -> NonNegativeFloat:
-    """
-    Validate a floating point number to ensure it's
-    beween 0-1 (exclusive).
+    """Validate a floating point number to ensure it's beween 0-1 (exclusive).
 
     :param value: The number to check.
     :raises ValueError: If the number is out of bounds.
@@ -55,9 +47,7 @@ def validate_fraction(value: NonNegativeFloat) -> NonNegativeFloat:
 
 
 def validate_uint8(value: NonNegativeInt) -> NonNegativeInt:
-    """
-    Validate a numeric value to ensure it fits in a
-    C-style uint8_t variable.
+    """Validate a numeric value to ensure it fits in a C-style uint8_t variable.
 
     :param value: The numeric value to validate.
     :raises OverflowError: If the value is too big or small.

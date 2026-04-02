@@ -1,6 +1,4 @@
-"""
-A subpackage representing the Runtime.CV.Canny section of the config.
-"""
+"""A subpackage representing the Runtime.CV.Canny section of the config."""
 
 from .schema import CannyConfig
 

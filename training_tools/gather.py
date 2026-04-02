@@ -1,6 +1,4 @@
-"""
-A script to take screenshots of the gameplay periodically.
-"""
+"""A script to take screenshots of the gameplay periodically."""
 
 # PYTHON_ARGCOMPLETE_OK
 import argparse
@@ -22,8 +20,7 @@ SCRIPT_DIR = Path(__file__).absolute().parent
 
 
 def parse_args() -> argparse.Namespace:
-    """
-    Parses the arguments passed to the program execution.
+    """Parses the arguments passed to the program execution.
 
     :return: The parsed arguments.
     """
@@ -48,13 +45,10 @@ def parse_args() -> argparse.Namespace:
 
 
 def save_screenshot(screenshot: MatLike, output_dir: Path) -> None:
-    """
-    A helper function that saves a screenshot into the destination
-    directory.
+    """A helper function that saves a screenshot into the destination directory.
 
     :param screenshot: The value of the screenshot.
-    :param output_dir: Where to save the screenshot
-                       (the name is derived).
+    :param output_dir: Where to save the screenshot (the name is derived).
     """
     name = DateTime.now().strftime("%Y%m%d@%H%M%S")
     image_path = output_dir / f"{name}.png"
@@ -62,9 +56,7 @@ def save_screenshot(screenshot: MatLike, output_dir: Path) -> None:
 
 
 def main() -> None:
-    """
-    The main function.
-    """
+    """The main function."""
     args = parse_args()
     output_dir: Path = args.output_dir
     if output_dir.exists():

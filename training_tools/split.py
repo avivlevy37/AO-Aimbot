@@ -1,7 +1,5 @@
-"""
-A script that's intended to split the data randomly to training
-and validation sets.
-"""
+"""A script that's intended to split the data randomly to training and validation
+sets."""
 
 # PYTHON_ARGCOMPLETE_OK
 import argparse
@@ -13,8 +11,7 @@ from argcomplete import autocomplete
 
 
 def parse_args() -> argparse.Namespace:
-    """
-    Parses the arguments passed to the program execution.
+    """Parses the arguments passed to the program execution.
 
     :return: The parsed arguments.
     """
@@ -45,13 +42,11 @@ def parse_args() -> argparse.Namespace:
 
 
 def split_images(images: Iterable[Path], ratio: float) -> tuple[list[Path], list[Path]]:
-    """
-    Split an iterable of images to two.
+    """Split an iterable of images to two.
 
     :param images: An iterable of image paths.
     :param ratio: The ratio between the prior and latter split parts.
-    :return: Two image lists,
-             with a approximately the requested length ratio.
+    :return: Two image lists, with a approximately the requested length ratio.
     """
     assert 0 < ratio < 1, ratio
     image_list = list(images)
@@ -92,9 +87,7 @@ def move_image_group(
 
 
 def main() -> None:
-    """
-    The main function.
-    """
+    """The main function."""
     args = parse_args()
 
     assert args.images.is_dir()

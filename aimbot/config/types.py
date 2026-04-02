@@ -1,7 +1,5 @@
-"""
-A module containing custom types including Pydantic validation
-to be used inside the config fields.
-"""
+"""A module containing custom types including Pydantic validation to be used inside the
+config fields."""
 
 from typing import Annotated
 

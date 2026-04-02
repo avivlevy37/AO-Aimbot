@@ -1,6 +1,4 @@
-"""
-A subpackage representing the Runtime.AI section of the config.
-"""
+"""A subpackage representing the Runtime.AI section of the config."""
 
 from .schema import AIConfig
 

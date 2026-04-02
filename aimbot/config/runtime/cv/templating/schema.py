@@ -1,7 +1,4 @@
-"""
-A module with the schema of the 'Runtime.CV.Templating' section
-of the config.
-"""
+"""A module with the schema of the 'Runtime.CV.Templating' section of the config."""
 
 from pydantic import BaseModel, PositiveFloat, PositiveInt, model_validator
 
@@ -9,10 +6,7 @@ from ....types import Fraction
 
 
 class TemplatingConfig(BaseModel):
-    """
-    A model representing the 'Runtime.CV.TemplateMatching' section
-    of the config.
-    """
+    """A model representing the 'Runtime.CV.TemplateMatching' section of the config."""
 
     min_scale: PositiveFloat
     max_scale: PositiveFloat
@@ -21,9 +15,7 @@ class TemplatingConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_resizing(self):
-        """
-        Validates the resizing configurations of the template-matching
-        process.
+        """Validates the resizing configurations of the template-matching process.
 
         :raises ValueError: If the minimum greater than the maximum.
         :raises ValueError: Assert one step if scales are equal.

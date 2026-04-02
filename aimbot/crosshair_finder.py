@@ -1,7 +1,5 @@
-"""
-A module containing the CrosshairFinder class helping in CV-based
-crosshair detection and auto-shooting.
-"""
+"""A module containing the CrosshairFinder class helping in CV-based crosshair detection
+and auto-shooting."""
 
 from pathlib import Path
 from typing import NamedTuple
@@ -15,9 +13,7 @@ from .enums import EAxis, ECrosshair
 
 
 class CrosshairResult(NamedTuple):
-    """
-    Represents what would be returned by _find_crosshair().
-    """
+    """Represents what would be returned by _find_crosshair()."""
 
     point: Point
     confidence: float
@@ -25,10 +21,7 @@ class CrosshairResult(NamedTuple):
 
 
 class CrosshairFinder:
-    """
-    A helper class identifying the crosshair on the screen using
-    image processing.
-    """
+    """A helper class identifying the crosshair on the screen using image processing."""
 
     @staticmethod
     def _get_edges(image: MatLike, config: Config) -> MatLike:
@@ -74,12 +67,10 @@ class CrosshairFinder:
         image: MatLike,
         crosshair: ECrosshair,
     ) -> CrosshairResult | None:
-        """
-        Find the crosshair image on the screen.
+        """Find the crosshair image on the screen.
 
         :param image: The haystack in which to look for.
-        :param crosshair: The type of the crosshair to find
-                          (image template is derived).
+        :param crosshair: The type of the crosshair to find (image template is derived).
         :return: _description_
         """
         edges = self._get_edges(image, self.config)
@@ -119,17 +110,13 @@ class CrosshairFinder:
         self,
         image: MatLike,
     ) -> tuple[ECrosshair, Point] | None:
-        """
-        Identify the crosshair in the image--among the registered
-        crosshair types.
-        It will choose the match of the highest confidence, but
-        discard results with too low of a confidence--see the
-        templating config.
+        """Identify the crosshair in the image--among the registered crosshair types. It
+        will choose the match of the highest confidence, but discard results with too
+        low of a confidence--see the templating config.
 
         :param image: The image where to look.
-        :return: (crosshair, location) of the best match according to
-                 above filters, or None if neither passed the
-                 threshold.
+        :return: (crosshair, location) of the best match according to above filters, or
+            None if neither passed the threshold.
         """
         results = {
             crosshair: result

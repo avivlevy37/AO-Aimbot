@@ -1,6 +1,4 @@
-"""
-A module containing the logic for handling the config file.
-"""
+"""A module containing the logic for handling the config file."""
 
 import logging
 from configparser import ConfigParser

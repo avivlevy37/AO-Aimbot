@@ -1,6 +1,4 @@
-"""
-A module intended to run the training process of a YOLO model.
-"""
+"""A module intended to run the training process of a YOLO model."""
 
 import argparse
 from pathlib import Path
@@ -11,8 +9,7 @@ SCRIPT_DIR = Path(__file__).absolute().parent
 
 
 def parse_args() -> argparse.Namespace:
-    """
-    Parses the arguments passed to the program execution.
+    """Parses the arguments passed to the program execution.
 
     :return: The parsed arguments.
     """
@@ -29,9 +26,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
-    """
-    The main function.
-    """
+    """The main function."""
     args = parse_args()
     model_path: Path | None = args.model_path
     if model_path is not None:
