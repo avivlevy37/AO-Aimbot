@@ -58,7 +58,7 @@ jobs:
         run: black --check .
 
       - name: Format docstrings
-        run: docformatter --check .
+        run: docformatter --check --recursive .
 
       - name: Lint with PyLint
         run: |
@@ -66,4 +66,4 @@ jobs:
 
       - name: Type-check with MyPy
         run: |
-          mypy aimbot screenshot-tools/src/python screenshot-tools-stubs training_tools
+          mypy .
