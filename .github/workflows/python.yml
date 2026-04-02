@@ -58,7 +58,7 @@ jobs:
         run: black --check .
 
       - name: Format docstrings
-        run: docformatter --check --recursive .
+        run: docformatter --black --check --recursive .
 
       - name: Lint with PyLint
         run: |
