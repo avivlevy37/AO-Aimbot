@@ -1,0 +1,56 @@
+name: Python CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/python-ci.yml"
+      - "aimbot/**"
+      - "training_tools/**"
+      - "screenshot-tools-stubs/**"
+      - "requirements.txt"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/python-ci.yml"
+      - "aimbot/**"
+      - "training_tools/**"
+      - "screenshot-tools-stubs/**"
+      - "requirements.txt"
+
+concurrency:
+  group: python-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-analysis:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            screenshot-tools-stubs/pyproject.toml
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ruff mypy ./screenshot-tools-stubs -r requirements.txt
+
+      - name: Ruff lint
+        run: ruff check aimbot training_tools screenshot-tools-stubs/src
+
+      - name: Ruff format check
+        run: ruff format --check aimbot training_tools screenshot-tools-stubs/src
+
+      - name: Mypy static analysis
+        run: python -m mypy aimbot training_tools
