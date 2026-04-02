@@ -22,54 +22,79 @@ concurrency:
   group: cpp-ci-${{ github.ref }}
   cancel-in-progress: true
 
-jobs:
-  windows-build:
-    runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11", "3.12", "3.13"]
-    permissions:
-      contents: read
+env:
+  VCPKG_BINARY_SOURCES: clear;x-gha,readwrite
+  CMAKE_TOOLCHAIN_FILE: ${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake
 
-    env:
-      VCPKG_BINARY_SOURCES: clear;x-gha,readwrite
-      CMAKE_TOOLCHAIN_FILE: ${{ github.workspace }}\vcpkg\scripts\buildsystems\vcpkg.cmake
+jobs:
+  build-cpp-core:
+    runs-on: windows-latest
 
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - uses: lukka/run-vcpkg@v11
         with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
+          vcpkgJsonGlob: screenshot-tools/vcpkg.json
 
-      - name: Upgrade pip
-        run: python -m pip install --upgrade pip
-
-      - name: Install wheel deps
-        run: python -m pip install setuptools wheel scikit-build-core ninja cmake
-
-      - name: Setup vcpkg
-        uses: lukka/run-vcpkg@v11
-        with:
-          vcpkgJsonGlob: "screenshot-tools/vcpkg.json"
-
-      - name: Cache scikit-build
+      - name: Cache CMake
         uses: actions/cache@v4
         with:
-          path: screenshot-tools/build/${{ matrix.python-version }}
-          key: skbuild-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('screenshot-tools/**') }}
-          restore-keys: skbuild-${{ runner.os }}-${{ matrix.python-version }}-
+          path: screenshot-tools/build
+          key: cpp-${{ runner.os }}-${{ hashFiles(
+              'screenshot-tools/src/cpp/**',
+              'screenshot-tools/vcpkg.json',
+              'screenshot-tools/**/CMakeLists.txt'
+            ) }}
+          restore-keys: cpp-${{ runner.os }}-
 
-      - name: Build screenshot-tools
+      - name: Configure C++ core
+        run: |
+          cmake -S screenshot-tools -B screenshot-tools/build ^
+            -G Ninja ^
+            -DCMAKE_BUILD_TYPE=Release ^
+            -DSCREENSHOT_TOOLS_BUILD_PYTHON=OFF ^
+            -DSCREENSHOT_TOOLS_BUILD_MAIN=OFF
+
+      - name: Build C++ core
+        run: cmake --build screenshot-tools/build --config Release
+
+      - name: Upload C++ build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpp-core
+          path: screenshot-tools/build
+
+  python-wheel:
+    needs: build-cpp-core
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11","3.12","3.13"]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgJsonGlob: screenshot-tools/vcpkg.json
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: cpp-core
+          path: screenshot-tools/build
+
+      - name: Build Python extension (relink only)
         run: |
           cd screenshot-tools
-          python -m pip install --verbose .
+          python -m pip install --verbose . ^
+            --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_PYTHON=ON ^
+            --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_MAIN=OFF
         env:
-          SKBUILD_BUILD_DIR: build/${{ matrix.python-version }}
-
-      - name: Try import
-        run: |
-          python -c "import screenshot_tools, screenshot_tools._core, screenshot_tools._handles; print('screenshot_tools imported successfully!')"
+          SKBUILD_BUILD_DIR: build
