@@ -53,10 +53,10 @@ jobs:
 
       - name: Configure C++ core
         run: |
-          cmake -S screenshot-tools -B screenshot-tools/build \
-            -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DSCREENSHOT_TOOLS_BUILD_PYTHON=OFF \
+          cmake -S screenshot-tools -B screenshot-tools/build `
+            -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DSCREENSHOT_TOOLS_BUILD_PYTHON=OFF `
             -DSCREENSHOT_TOOLS_BUILD_MAIN=OFF
 
       - name: Build C++ core
@@ -96,8 +96,8 @@ jobs:
       - name: Build Python extension (relink only)
         run: |
           cd screenshot-tools
-          python -m pip install --verbose . \
-            --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_PYTHON=ON \
+          python -m pip install --verbose . `
+            --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_PYTHON=ON `
             --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_MAIN=OFF
         env:
           SKBUILD_BUILD_DIR: build
