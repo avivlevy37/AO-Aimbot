@@ -11,5 +11,12 @@ requires-python = ">= 3.11"
 [project.optional-dependencies]
 dev = ["mypy", "pylint", "types-PyAutoGUI"]
 
+[tool.mypy]
+exclude = [
+    "^vcpkg/",
+    "^vcpkg_installed/",
+    "^vcpkg_cache/",
+]
+
 [tool.scikit-build]
 wheel.packages = ["src/python/screenshot_tools"]
