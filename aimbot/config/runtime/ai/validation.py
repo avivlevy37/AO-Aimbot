@@ -24,7 +24,7 @@ def validate_detection_classes(class_list: list[str]) -> list[str]:
     for cls in class_list:
         if cls not in valid_classes:
             raise ValueError(
-                f'{cls!r} is not a valid class! Options are: {valid_classes}',
+                f"{cls!r} is not a valid class! Options are: {valid_classes}",
             )
     return class_list
 

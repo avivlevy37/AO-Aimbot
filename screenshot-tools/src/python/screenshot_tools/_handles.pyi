@@ -2,14 +2,15 @@
 This module defines MonitorHandle and WindowHandle, two derived classes
 of BaseHandle.
 """
-from typing import overload
 
+from typing import overload
 
 class Point:
     """
     Represents a point (x, y) on the screen, where (0, 0) is the
     top-left corner.
     """
+
     x: int
     y: int
 
@@ -18,7 +19,6 @@ class Point:
         Constructs an **uninitialized** Point object.
         """
 
-
 class Rectangle:
     """
     Represents a rectangle whose opposite vertices are in
@@ -26,6 +26,7 @@ class Rectangle:
 
     :see: Point
     """
+
     top: int
     left: int
     bottom: int
@@ -36,10 +37,7 @@ class Rectangle:
         Constructs an **uninitialized** Rectangle object.
         """
 
-
-class BaseHandle:
-    ...
-
+class BaseHandle: ...
 
 class MonitorHandle(BaseHandle):
     """
@@ -68,7 +66,6 @@ class MonitorHandle(BaseHandle):
 
         :except RuntimeError: If the monitor was not found.
         """
-
 
 class WindowHandle(BaseHandle):
     """

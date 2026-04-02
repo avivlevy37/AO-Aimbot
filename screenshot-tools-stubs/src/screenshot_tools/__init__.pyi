@@ -1,3 +1,3 @@
 from ._core import Capture as Capture
 
-__all__ = ['Capture']
+__all__ = ["Capture"]

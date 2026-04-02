@@ -1,6 +1,7 @@
 """
 The entrypoint to this module.
 """
+
 import argparse
 import logging
 from pathlib import Path
@@ -20,7 +21,7 @@ from .crosshair_finder import CrosshairFinder
 from .enums import EClass, EMode
 from .icon import create_icon
 
-WINDOW_NAME = 'Roblox'
+WINDOW_NAME = "Roblox"
 
 
 def parse_args() -> argparse.Namespace:
@@ -31,13 +32,13 @@ def parse_args() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        '--log-level',
+        "--log-level",
         choices=logging.getLevelNamesMapping().keys(),
     )
     parser.add_argument(
-        '--config',
+        "--config",
         type=Path,
-        help='An additional config file (alongside ~/.ao-aimbot/config.ini)',
+        help="An additional config file (alongside ~/.ao-aimbot/config.ini)",
     )
     autocomplete(parser)
     return parser.parse_args()
@@ -62,9 +63,9 @@ def get_and_check_model(config: Config) -> YOLO | None:
     valid_classes = [str(cls) for cls in EClass]
     if class_names != valid_classes:
         logging.warning(
-            'Disabling AI: Model %s '
-            'seems to support %s, '
-            'but the registered classes are: %s',
+            "Disabling AI: Model %s "
+            "seems to support %s, "
+            "but the registered classes are: %s",
             repr(model_name),
             class_names,
             valid_classes,
@@ -105,16 +106,14 @@ def main() -> None:
         while not any(context.modes.values()):
             if not printed_waiting:
                 logging.info(
-                    'All detection modes are currently disabled. Waiting...',
+                    "All detection modes are currently disabled. Waiting...",
                 )
                 printed_waiting = True
             sleep(config.runtime.interval_sleep)
 
         if context.modes[EMode.AI]:
             results: list[Results] | None = (  # type: ignore
-                model(screenshot)
-                if model is not None
-                else None
+                model(screenshot) if model is not None else None
             )
             debug.show_model_matches(context, screenshot, results)
             if context.should_close:
@@ -131,5 +130,5 @@ def main() -> None:
         sleep(config.runtime.interval_sleep)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

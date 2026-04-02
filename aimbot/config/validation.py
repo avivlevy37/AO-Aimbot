@@ -1,6 +1,7 @@
 """
 A module containing custom validation logic and functions.
 """
+
 from pathlib import Path
 
 import numpy as np
@@ -49,13 +50,13 @@ def validate_fraction(value: NonNegativeFloat) -> NonNegativeFloat:
     :return: The same value.
     """
     if value >= 1:
-        raise ValueError(f'Expected a fraction, got: {value}')
+        raise ValueError(f"Expected a fraction, got: {value}")
     return value
 
 
 def validate_uint8(value: NonNegativeInt) -> NonNegativeInt:
     """
-    Validate a numeric value to ensure it fits in a 
+    Validate a numeric value to ensure it fits in a
     C-style uint8_t variable.
 
     :param value: The numeric value to validate.
@@ -65,6 +66,6 @@ def validate_uint8(value: NonNegativeInt) -> NonNegativeInt:
     _max = np.iinfo(np.uint8).max
     if not 0 <= value <= _max:
         raise OverflowError(
-            f'Value can only be between 0-{_max}, got: {value}',
+            f"Value can only be between 0-{_max}, got: {value}",
         )
     return value

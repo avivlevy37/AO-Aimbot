@@ -1,6 +1,7 @@
 """
 A module containing the context used by the Aimbot program to function.
 """
+
 import logging
 from typing import Annotated
 
@@ -22,8 +23,7 @@ def _validate_log_level(level_name: str) -> str:
     valid_names = list(logging.getLevelNamesMapping())
     if not level_name in valid_names:
         raise ValueError(
-            f'Invalid name {level_name!r}, '
-            f'expected: {valid_names}',
+            f"Invalid name {level_name!r}, " f"expected: {valid_names}",
         )
     return level_name
 
@@ -36,6 +36,7 @@ class Context(BaseModel):
     A class representing the data used by the
     Aimbot program to function.
     """
+
     config: Config
     is_ai_enabled: bool
     modes: dict[EMode, bool]

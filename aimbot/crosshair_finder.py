@@ -2,6 +2,7 @@
 A module containing the CrosshairFinder class helping in CV-based
 crosshair detection and auto-shooting.
 """
+
 from pathlib import Path
 from typing import NamedTuple
 
@@ -17,6 +18,7 @@ class CrosshairResult(NamedTuple):
     """
     Represents what would be returned by _find_crosshair().
     """
+
     point: Point
     confidence: float
     scale: float
@@ -27,15 +29,12 @@ class CrosshairFinder:
     A helper class identifying the crosshair on the screen using
     image processing.
     """
+
     @staticmethod
     def _get_edges(image: MatLike, config: Config) -> MatLike:
         canny_config = config.runtime.cv.canny
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-        edges = cv2.Canny(
-            gray,
-            canny_config.min_threshold,
-            canny_config.max_threshold
-        )
+        edges = cv2.Canny(gray, canny_config.min_threshold, canny_config.max_threshold)
         return edges
 
     @staticmethod
@@ -71,9 +70,9 @@ class CrosshairFinder:
             }
 
     def find_crosshair(
-            self,
-            image: MatLike,
-            crosshair: ECrosshair,
+        self,
+        image: MatLike,
+        crosshair: ECrosshair,
     ) -> CrosshairResult | None:
         """
         Find the crosshair image on the screen.
@@ -89,8 +88,7 @@ class CrosshairFinder:
         best_match: CrosshairResult | None = None
         for scale, template in self.scaled_templates[crosshair].items():
             too_large = any(
-                template.shape[axis] > edges.shape[axis]
-                for axis in (EAxis.Y, EAxis.X)
+                template.shape[axis] > edges.shape[axis] for axis in (EAxis.Y, EAxis.X)
             )
             if too_large:
                 continue
@@ -109,18 +107,17 @@ class CrosshairFinder:
                     (0, 0, 255),
                     4,
                 )
-                cv2.imshow('matched', circled)
+                cv2.imshow("matched", circled)
                 cv2.waitKey(self.config.debug.wait_key_milliseconds)
         return (
             best_match
-            if best_match is not None
-            and best_match.confidence >= required_confidence
+            if best_match is not None and best_match.confidence >= required_confidence
             else None
         )
 
     def identify_crosshair(
-            self,
-            image: MatLike,
+        self,
+        image: MatLike,
     ) -> tuple[ECrosshair, Point] | None:
         """
         Identify the crosshair in the image--among the registered
@@ -135,7 +132,8 @@ class CrosshairFinder:
                  threshold.
         """
         results = {
-            crosshair: result for crosshair in ECrosshair
+            crosshair: result
+            for crosshair in ECrosshair
             if (result := self.find_crosshair(image, crosshair)) is not None
         }
         if not results:

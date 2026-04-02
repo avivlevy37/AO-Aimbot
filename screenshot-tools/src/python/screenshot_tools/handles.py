@@ -11,11 +11,7 @@ class Point(_Point):
 
 
 class Rectangle(_Rectangle):
-    def __init__(self,
-                 top: int,
-                 left: int,
-                 bottom: int,
-                 right: int) -> None:
+    def __init__(self, top: int, left: int, bottom: int, right: int) -> None:
         super().__init__()
         self.top = top
         self.left = left

@@ -3,6 +3,7 @@ A module containing logic creating the system tray icon for the
 Arcane Odyssey Aimbot program--including mode selection and exit
 options.
 """
+
 from functools import partial
 from pathlib import Path
 
@@ -16,9 +17,9 @@ SCRIPT_DIR = Path(__file__).parent
 
 
 def _toggle_mode(
-        *_,
-        context: Context,
-        mode: EMode,
+    *_,
+    context: Context,
+    mode: EMode,
 ) -> None:
     """
     Toggle whether an aimbot mode is active or disabled.
@@ -30,9 +31,9 @@ def _toggle_mode(
 
 
 def _is_mode_checked(
-        *_,
-        context: Context,
-        mode: EMode,
+    *_,
+    context: Context,
+    mode: EMode,
 ) -> bool:
     """
     Check whether a mode is currently active.
@@ -79,7 +80,7 @@ def create_menu(context: Context) -> Menu:
             action=None,
             enabled=False,
         )
-    exit_item = MenuItem(text='Quit', action=partial(_quit, context=context))
+    exit_item = MenuItem(text="Quit", action=partial(_quit, context=context))
     return Menu(ai_item, cv_item, exit_item)
 
 
@@ -94,6 +95,6 @@ def create_icon(context: Context):
     return Icon(
         name=SCRIPT_DIR.parent.name,
         icon=Image.open(asset_dir / ECrosshair.AIMED),
-        title='AO Aimbot',
+        title="AO Aimbot",
         menu=create_menu(context),
     )

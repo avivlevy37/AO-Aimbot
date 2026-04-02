@@ -1,6 +1,7 @@
 """
 A module containing logic to take screenshots of a window.
 """
+
 import cv2
 import numpy as np
 import pyautogui as pg
@@ -24,7 +25,7 @@ def _get_window_attr(window: Window, attr: EWindowAttr) -> int:
     """
     value: int | float | None = getattr(window, attr)
     if value is None:
-        raise RuntimeError('This attrbute seems to be empty')
+        raise RuntimeError("This attribute seems to be empty")
     return int(value)
 
 
@@ -36,7 +37,7 @@ def pillow_to_opencv(pil_image: Image) -> MatLike:
     :param pil_image: An image in Pillow's format.
     :return: The same image in OpenCV's format.
     """
-    pil_image = pil_image.convert('RGB')
+    pil_image = pil_image.convert("RGB")
     image = np.array(pil_image)
     image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
     return image
@@ -49,9 +50,7 @@ def screenshot_window(window_name: str) -> MatLike | None:
     :param window_name: The name of the window to screenshot.
     :return: The screenshot image, or None if the window was not found.
     """
-    windows: list[Window] = (  # type: ignore
-        getWindowsWithTitle(window_name)
-    )
+    windows: list[Window] = getWindowsWithTitle(window_name)  # type: ignore
     if not windows:
         return None
     window, *_ = windows

@@ -2,7 +2,7 @@ from ._handles import BaseHandle, MonitorHandle, WindowHandle
 from ._handles import Point as _Point
 from ._handles import Rectangle as _Rectangle
 
-__all__ = ['BaseHandle', 'MonitorHandle', 'Point', 'Rectangle', 'WindowHandle']
+__all__ = ["BaseHandle", "MonitorHandle", "Point", "Rectangle", "WindowHandle"]
 
 class Point(_Point):
     x: int

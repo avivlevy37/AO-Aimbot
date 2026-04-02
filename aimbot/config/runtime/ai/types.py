@@ -2,6 +2,7 @@
 A module containing the custom types for the schema of the 'Runtime.AI'
 section of the config.
 """
+
 from typing import Annotated
 
 from pydantic import AfterValidator

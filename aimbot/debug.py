@@ -1,6 +1,7 @@
 """
 This module includes some debugging utilities.
 """
+
 import logging
 from typing import Iterable
 
@@ -12,7 +13,7 @@ from .context import Context
 from .enums import EClass, ECrosshair, EWindowName
 
 ESCAPE = 27
-STOP_KEYS = {ESCAPE, ord('q')}
+STOP_KEYS = {ESCAPE, ord("q")}
 
 DEBUG_WINDOWS = (EWindowName.PROCESSED,)
 
@@ -29,16 +30,16 @@ def should_close(key: int, window_names: Iterable[EWindowName]) -> bool:
     :return: Whether the user has indicated that they would like to
              close the program.
     """
-    return key & 0xff in STOP_KEYS or any(
+    return key & 0xFF in STOP_KEYS or any(
         cv2.getWindowProperty(window, cv2.WND_PROP_VISIBLE) < 1
         for window in window_names
     )
 
 
 def show_model_matches(
-        context: Context,
-        screenshot: MatLike,
-        results: list[Results] | None,
+    context: Context,
+    screenshot: MatLike,
+    results: list[Results] | None,
 ) -> None:
     """
     Shows rectangles around humanoid matches to the user.
@@ -60,7 +61,7 @@ def show_model_matches(
                 continue
             xyxy = tuple(int(coordinate) for coordinate in box)
             x1, y1, x2, y2 = xyxy
-            logging.debug('Found person: (%d, %d)-(%d, %d)', *xyxy)
+            logging.debug("Found person: (%d, %d)-(%d, %d)", *xyxy)
 
             screenshot = cv2.rectangle(
                 screenshot,
@@ -74,9 +75,9 @@ def show_model_matches(
 
 
 def show_template_matches(
-        context: Context,
-        screenshot: MatLike,
-        match: tuple[ECrosshair, Point],
+    context: Context,
+    screenshot: MatLike,
+    match: tuple[ECrosshair, Point],
 ) -> None:
     """
     Display where the crosshair was found using CV and template
@@ -93,7 +94,7 @@ def show_template_matches(
     crosshair, point = match
     if crosshair != ECrosshair.AIMED:
         return
-    logging.debug('Found aimed crosshair at: %s', point)
+    logging.debug("Found aimed crosshair at: %s", point)
     processed = cv2.circle(
         screenshot,
         point,

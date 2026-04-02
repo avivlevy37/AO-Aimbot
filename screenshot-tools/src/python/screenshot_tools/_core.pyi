@@ -1,13 +1,13 @@
 """
 This module defines the Capture class.
 """
+
 from types import TracebackType
 from typing import Self
 
 from numpy import ndarray
 
 from ._handles import BaseHandle, MonitorHandle, WindowHandle
-
 
 class Capture:
     """
@@ -28,9 +28,9 @@ class Capture:
     >>>         stop = bool(frame)
     """
 
-    def __init__(self,
-                 handle: BaseHandle | None = None,
-                 own_frame: bool = False) -> None:
+    def __init__(
+        self, handle: BaseHandle | None = None, own_frame: bool = False
+    ) -> None:
         """
         Construct the screen/monitor capture object.
 
@@ -54,10 +54,12 @@ class Capture:
         :return: The object itself.
         """
 
-    def __exit__(self,
-                 exception_type: type[BaseException] | None,
-                 exception_value: BaseException | None,
-                 traceback: TracebackType | None) -> bool | None:
+    def __exit__(
+        self,
+        exception_type: type[BaseException] | None,
+        exception_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> bool | None:
         """
         End the capture session.
         """

@@ -1,6 +1,7 @@
 """
 A script to take screenshots of the gameplay periodically.
 """
+
 # PYTHON_ARGCOMPLETE_OK
 import argparse
 import logging
@@ -28,18 +29,18 @@ def parse_args() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        '--interval-seconds',
+        "--interval-seconds",
         default=2,
         type=float,
     )
     parser.add_argument(
-        '--window-name',
-        '--window',
-        default='Roblox',
+        "--window-name",
+        "--window",
+        default="Roblox",
     )
     parser.add_argument(
-        '--output-dir',
-        default=SCRIPT_DIR.parent / 'screenshots',
+        "--output-dir",
+        default=SCRIPT_DIR.parent / "screenshots",
         type=Path,
     )
     autocomplete(parser)
@@ -55,8 +56,8 @@ def save_screenshot(screenshot: MatLike, output_dir: Path) -> None:
     :param output_dir: Where to save the screenshot
                        (the name is derived).
     """
-    name = DateTime.now().strftime('%Y%m%d@%H%M%S')
-    image_path = output_dir / f'{name}.png'
+    name = DateTime.now().strftime("%Y%m%d@%H%M%S")
+    image_path = output_dir / f"{name}.png"
     cv2.imwrite(image_path, screenshot)
 
 
@@ -67,16 +68,14 @@ def main() -> None:
     args = parse_args()
     output_dir: Path = args.output_dir
     if output_dir.exists():
-        assert output_dir.is_dir(), (
-            f'{output_dir} exists but is not a directory!'
-        )
+        assert output_dir.is_dir(), f"{output_dir} exists but is not a directory!"
     else:
         output_dir.mkdir()
 
     icon = Icon(
         name=__file__,
-        icon=Image.open(SCRIPT_DIR.parent / 'assets' / 'screenshot.ico'),
-        title='Periodic Screenshots',
+        icon=Image.open(SCRIPT_DIR.parent / "assets" / "screenshot.ico"),
+        title="Periodic Screenshots",
     )
     icon_thread = Thread(target=icon.run, daemon=True)  # type: ignore
     icon_thread.start()
@@ -84,7 +83,7 @@ def main() -> None:
     while True:
         screenshot = screenshot_window(args.window_name)
         if screenshot is None:
-            logging.info('Waiting for %s...', repr(args.window_name))
+            logging.info("Waiting for %s...", repr(args.window_name))
             sleep(args.interval_seconds)
             continue
         thread = Thread(
@@ -95,5 +94,5 @@ def main() -> None:
         sleep(args.interval_seconds)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
