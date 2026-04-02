@@ -53,6 +53,6 @@ jobs:
       - name: Build screenshot-tools
         run: python -m pip install .\screenshot-tools --verbose
 
-      - name: Verify import
+      - name: Try import
         run: |
-          python -c "import screenshot_tools; print('screenshot_tools imported!')"
+          python -c "import screenshot_tools, screenshot_tools._core, screenshot_tools._handles; print('screenshot_tools imported successfully!')"
