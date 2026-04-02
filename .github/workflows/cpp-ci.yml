@@ -50,8 +50,19 @@ jobs:
         with:
           vcpkgJsonGlob: "screenshot-tools/vcpkg.json"
 
+      - name: Cache scikit-build
+        uses: actions/cache@v4
+        with:
+          path: screenshot-tools/build/${{ matrix.python-version }}
+          key: skbuild-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('screenshot-tools/**') }}
+          restore-keys: skbuild-${{ runner.os }}-${{ matrix.python-version }}-
+
       - name: Build screenshot-tools
-        run: python -m pip install .\screenshot-tools --verbose
+        run: |
+          cd screenshot-tools
+          python -m pip install --verbose .
+        env:
+          SKBUILD_BUILD_DIR: build/${{ matrix.python-version }}
 
       - name: Try import
         run: |
