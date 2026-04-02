@@ -11,7 +11,7 @@ from argcomplete import autocomplete
 from ultralytics.engine.results import Results
 from ultralytics.models import YOLO
 
-from screenshot_tools import screenshot_window
+from screenshot_tools.screenshots import screenshot_window
 
 from . import debug
 from .config import Config, parse_config

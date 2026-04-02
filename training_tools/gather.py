@@ -15,7 +15,7 @@ from cv2.typing import MatLike
 from PIL import Image
 from pystray import Icon  # type: ignore
 
-from screenshot_tools import screenshot_window
+from screenshot_tools.screenshots import screenshot_window
 
 SCRIPT_DIR = Path(__file__).absolute().parent
 
