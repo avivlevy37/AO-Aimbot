@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/python-ci.yml"
       - "dev-requirements.txt"
+      - "mypy.ini"
       - "requirements.txt"
       - "**/pyproject.toml"
       - "**/*.py"
@@ -15,6 +16,7 @@ on:
     paths:
       - ".github/workflows/python-ci.yml"
       - "dev-requirements.txt"
+      - "mypy.ini"
       - "requirements.txt"
       - "**/pyproject.toml"
       - "**/*.py"
