@@ -60,11 +60,17 @@ jobs:
             -DSCREENSHOT_TOOLS_BUILD_PYTHON=OFF `
             -DSCREENSHOT_TOOLS_BUILD_MAIN=OFF
 
-      - name: Run clang-tidy
-        run: |
-          choco install llvm -y
-          $env:PATH += ";C:\Program Files\LLVM\bin"
-          clang-tidy -p screenshot-tools/build screenshot-tools/src/cpp/** --quiet --warnings-as-errors=*
+      - name: Lint C++ code
+        uses: cpp-linter/cpp-linter-action@v2
+        id: linter
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          thread-comments: true # Posts a summary in PR comments
+
+      - name: Fail if linter found errors
+        if: steps.linter.outputs.checks-failed > 0
+        run: exit 1
 
       - name: Build C++ core
         run: cmake --build screenshot-tools/build --config Release
