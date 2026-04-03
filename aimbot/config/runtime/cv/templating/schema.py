@@ -23,11 +23,12 @@ class TemplatingConfig(BaseModel):
         """
         if self.min_scale > self.max_scale:
             raise ValueError(
-                f"The maximum scale ({self.max_scale}) must not "
+                f"The maximum scale ({self.max_scale}) must not " +
                 f"be smaller than the minimum ({self.min_scale})!",
             )
         if self.min_scale == self.max_scale and self.steps != 1:
             raise ValueError(
-                "With both scale bounds equal, " "there should be exactly one step",
+                "With both scale bounds equal, there should be exactly " +
+                "one step!",
             )
         return self
