@@ -1,5 +1,12 @@
 [MASTER]
 ignore-patterns=.*\.pyi$
 
+[MESSAGES CONTROL]
+disable=
+    missing-module-docstring,
+    missing-class-docstring,
+    missing-function-docstring
+
+
 [TYPECHECK]
 generated-members=cv2.*
