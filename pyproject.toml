@@ -17,6 +17,7 @@ skip = [
     "venv",
     "vcpkg",
 ]
+known_first_party = ["screenshot_tools"]
 
 [tool.mypy]
 strict = true
