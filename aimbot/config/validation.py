@@ -37,7 +37,7 @@ def validate_dir_path(dir_path: str) -> str:
 
 
 def validate_fraction(value: NonNegativeFloat) -> NonNegativeFloat:
-    """Validate a floating point number to ensure it's beween 0-1
+    """Validate a floating point number to ensure it's between 0-1
     (exclusive).
 
     :param value: The number to check.

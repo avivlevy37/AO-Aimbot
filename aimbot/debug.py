@@ -41,9 +41,9 @@ def show_model_matches(
     """Shows rectangles around humanoid matches to the user. Will update
     context to stop running, see should_close().
 
+    :param context: The runtime data of the program.
     :param screenshot: The screenshot frame.
     :param results: The detection results as yielded by the model.
-    :param config: The program's parsed configuration.
     """
     if not context.is_debug or results is None:
         return

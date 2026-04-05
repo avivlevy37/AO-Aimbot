@@ -52,7 +52,7 @@ def parse_config(config_path: Path | None = None) -> Config:
     following ascending order of importance:
     1. Default config settings--defined above
     2. $HOME/.ao-aimbot/config.ini
-    3. ':'-separated .ini paths in the environment: AIMBOT_CONFIG_PATH
+    3. colon-separated .ini paths in the environment: AIMBOT_CONFIG_PATH
     4. <config_path>
 
     :param config_path: Path to a custom config path.

@@ -2,8 +2,8 @@
 
 # PYTHON_ARGCOMPLETE_OK
 import argparse
+import datetime as dt
 import logging
-from datetime import datetime as DateTime
 from pathlib import Path
 from threading import Thread
 from time import sleep
@@ -52,7 +52,7 @@ def save_screenshot(screenshot: MatLike, output_dir: Path) -> None:
     :param output_dir: Where to save the screenshot (the name is
         derived).
     """
-    name = DateTime.now().strftime("%Y%m%d@%H%M%S")
+    name = dt.datetime.now().strftime("%Y%m%d@%H%M%S")
     image_path = output_dir / f"{name}.png"
     cv2.imwrite(image_path, screenshot)
 

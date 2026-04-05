@@ -55,9 +55,7 @@ def create_menu(context: Context) -> Menu:
     """Create a menu for the system tray icon, containing the different
     detection modes.
 
-    :param is_ai_enabled: Determines whether we should disable the AI
-        toggle.
-    :param mode_context: A dictionary containing the mode state.
+    :param context: The runtime data of the program.
     :return: A Menu object containing the different interactable items.
     """
     ai_item, cv_item = (

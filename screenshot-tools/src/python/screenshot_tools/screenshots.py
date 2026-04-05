@@ -26,8 +26,7 @@ def _get_window_attr(window: Window, attr: EWindowAttr) -> int:
 
 
 def pillow_to_opencv(pil_image: Image) -> MatLike:
-    """Convert a PIL.Image.Image image object to an OpenCV-supported
-    format.
+    """Convert a PIL.Image.Image object to OpenCV-supported format.
 
     :param pil_image: An image in Pillow's format.
     :return: The same image in OpenCV's format.

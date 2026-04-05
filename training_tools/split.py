@@ -48,7 +48,7 @@ def split_images(
 
     :param images: An iterable of image paths.
     :param ratio: The ratio between the prior and latter split parts.
-    :return: Two image lists, with a approximately the requested length
+    :return: Two image lists, with approximately the requested length
         ratio.
     """
     assert 0 < ratio < 1, ratio
