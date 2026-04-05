@@ -1,0 +1,49 @@
+[tool.black]
+line-length = 79
+extend-exclude = "(venv|vcpkg)"
+
+[tool.docformatter]
+recursive = true
+wrap-summaries = 72
+wrap-descriptions = 72
+black = true
+exclude = [
+    "venv",
+    "vcpkg",
+]
+
+[tool.isort]
+skip = [
+    "venv",
+    "vcpkg",
+]
+
+[tool.mypy]
+strict = true
+exclude = [
+    "vcpkg",
+    "venv",
+    "screenshot-tools/src/python",
+]
+disable_error_code = ["import-untyped"]
+
+[tool.pylint.main]
+ignore = [
+    "venv",
+    "vcpkg",
+]
+ignore-patterns = [".*\\.pyi$"]
+
+[tool.pylint.design]
+min-public-methods = 0
+
+[tool.pylint."messages control"]
+disable=[
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "unused-import",
+]
+
+[tool.pylint.typecheck]
+generated-members = ["cv2.*"]
