@@ -14,7 +14,7 @@ dependencies = [
 requires-python = ">=3.11"
 
 [tool.setuptools.package-data]
-"screenshot_tools" = ["py.typed"]
+"screenshot_tools" = ["py.typed", "*.pyi"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

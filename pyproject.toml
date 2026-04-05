@@ -52,3 +52,4 @@ disable=[
 
 [tool.pylint.typecheck]
 generated-members = ["cv2.*"]
+ignored-modules = ["screenshot_tools"]
