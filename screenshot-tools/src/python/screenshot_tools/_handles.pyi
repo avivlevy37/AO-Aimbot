@@ -1,3 +1,4 @@
+# pylint: disable=duplicate-code
 """
 This module defines MonitorHandle and WindowHandle, two derived classes
 of BaseHandle.

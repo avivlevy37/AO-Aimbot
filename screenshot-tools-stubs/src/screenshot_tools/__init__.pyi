@@ -1,3 +1,3 @@
-from ._core import Capture as Capture
+from ._core import Capture  # pylint: disable=import-self
 
 __all__ = ["Capture"]
