@@ -23,6 +23,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  VCPKG_ROOT: ${{ github.workspace }}/vcpkg
   VCPKG_BINARY_SOURCES: clear;x-gha,readwrite
   CMAKE_TOOLCHAIN_FILE: ${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake
 
@@ -45,6 +46,7 @@ jobs:
 
       - uses: lukka/run-vcpkg@v11
         with:
+          vcpkgDirectory: ${{ env.VCPKG_ROOT }}
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
 
       - name: Configure C++ core
@@ -55,6 +57,7 @@ jobs:
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON `
             -DSCREENSHOT_TOOLS_BUILD_PYTHON=OFF `
             -DSCREENSHOT_TOOLS_BUILD_MAIN=OFF `
+            -DCMAKE_TOOLCHAIN_FILE=${{ env.CMAKE_TOOLCHAIN_FILE }}
 
       - name: Lint C++ code
         uses: cpp-linter/cpp-linter-action@v2
@@ -93,9 +96,17 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Export GitHub Actions cache environment variables
+        uses: actions/github-script@v7
+        with:
+          script: |
+            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
+
       - uses: lukka/run-vcpkg@v11
         with:
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
+          vcpkgDirectory: ${{ env.VCPKG_ROOT }}
 
       - uses: actions/download-artifact@v4
         with:
@@ -107,6 +118,7 @@ jobs:
           cd screenshot-tools
           python -m pip install --verbose . `
             --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_PYTHON=ON `
-            --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_MAIN=OFF
+            --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_MAIN=OFF `
+            --config-settings=cmake.define.CMAKE_TOOLCHAIN_FILE="${{ env.CMAKE_TOOLCHAIN_FILE }}"
         env:
           SKBUILD_BUILD_DIR: build
