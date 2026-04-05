@@ -47,17 +47,6 @@ jobs:
         with:
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
 
-      - name: Cache CMake
-        uses: actions/cache@v4
-        with:
-          path: screenshot-tools/build
-          key: cpp-${{ runner.os }}-${{ hashFiles(
-              'screenshot-tools/src/cpp/**',
-              'screenshot-tools/vcpkg.json',
-              'screenshot-tools/**/CMakeLists.txt'
-            ) }}
-          restore-keys: cpp-${{ runner.os }}-
-
       - name: Configure C++ core
         run: |
           cmake -S screenshot-tools -B screenshot-tools/build `
@@ -65,7 +54,8 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release `
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON `
             -DSCREENSHOT_TOOLS_BUILD_PYTHON=OFF `
-            -DSCREENSHOT_TOOLS_BUILD_MAIN=OFF
+            -DSCREENSHOT_TOOLS_BUILD_MAIN=OFF `
+            -DCMAKE_TOOLCHAIN_FILE="${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake"
 
       - name: Lint C++ code
         uses: cpp-linter/cpp-linter-action@v2
