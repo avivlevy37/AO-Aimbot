@@ -50,21 +50,23 @@ jobs:
         run: python -m pip install --upgrade pip
 
       - name: Install dependencies
-        run: python -m pip install ./screenshot-tools-stubs -r requirements.txt -r dev-requirements.txt
+        run: |
+          python -m pip install ^
+            ./screenshot-tools-stubs ^
+            -r requirements.txt ^
+            -r dev-requirements.txt
 
       - name: Format with Black
         run: black --check .
 
       - name: Format docstrings
-        run: docformatter --black --check --recursive .
+        run: docformatter --check .
 
       - name: Format imports
         run: isort .
 
       - name: Lint with PyLint
-        run: |
-          pylint aimbot screenshot-tools/src/python screenshot-tools-stubs training_tools
+        run: pylint .
 
       - name: Type-check with MyPy
-        run: |
-          mypy .
+        run: mypy .
