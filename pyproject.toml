@@ -22,9 +22,10 @@ known_first_party = ["screenshot_tools"]
 [tool.mypy]
 strict = true
 exclude = [
-    "vcpkg",
-    "venv",
-    "screenshot-tools/src/python",
+    "^vcpkg",
+    "^venv",
+    "^screenshot-tools/src/python",
+    "build/.*",
 ]
 disable_error_code = ["import-untyped"]
 
