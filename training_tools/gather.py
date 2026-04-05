@@ -12,7 +12,7 @@ import cv2
 from argcomplete import autocomplete
 from cv2.typing import MatLike
 from PIL import Image
-from pystray import Icon  # type: ignore
+from pystray import Icon
 
 from screenshot_tools.screenshots import screenshot_window
 
@@ -45,10 +45,12 @@ def parse_args() -> argparse.Namespace:
 
 
 def save_screenshot(screenshot: MatLike, output_dir: Path) -> None:
-    """A helper function that saves a screenshot into the destination directory.
+    """A helper function that saves a screenshot into the destination
+    directory.
 
     :param screenshot: The value of the screenshot.
-    :param output_dir: Where to save the screenshot (the name is derived).
+    :param output_dir: Where to save the screenshot (the name is
+        derived).
     """
     name = DateTime.now().strftime("%Y%m%d@%H%M%S")
     image_path = output_dir / f"{name}.png"
@@ -60,7 +62,9 @@ def main() -> None:
     args = parse_args()
     output_dir: Path = args.output_dir
     if output_dir.exists():
-        assert output_dir.is_dir(), f"{output_dir} exists but is not a directory!"
+        assert (
+            output_dir.is_dir()
+        ), f"{output_dir} exists but is not a directory!"
     else:
         output_dir.mkdir()
 
@@ -69,7 +73,7 @@ def main() -> None:
         icon=Image.open(SCRIPT_DIR.parent / "assets" / "screenshot.ico"),
         title="Periodic Screenshots",
     )
-    icon_thread = Thread(target=icon.run, daemon=True)  # type: ignore
+    icon_thread = Thread(target=icon.run, daemon=True)
     icon_thread.start()
 
     while True:

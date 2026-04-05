@@ -1,4 +1,5 @@
-"""A module containing the logic of the 'Debug' section of the config."""
+"""A module containing the logic of the 'Debug' section of the
+config."""
 
 from pydantic import BaseModel, NonNegativeInt
 

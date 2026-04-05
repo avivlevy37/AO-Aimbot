@@ -1,5 +1,5 @@
-"""A module containing the CrosshairFinder class helping in CV-based crosshair detection
-and auto-shooting."""
+"""A module containing the CrosshairFinder class helping in CV-based
+crosshair detection and auto-shooting."""
 
 from pathlib import Path
 from typing import NamedTuple
@@ -21,13 +21,16 @@ class CrosshairResult(NamedTuple):
 
 
 class CrosshairFinder:
-    """A helper class identifying the crosshair on the screen using image processing."""
+    """A helper class identifying the crosshair on the screen using
+    image processing."""
 
     @staticmethod
     def _get_edges(image: MatLike, config: Config) -> MatLike:
         canny_config = config.runtime.cv.canny
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-        edges = cv2.Canny(gray, canny_config.min_threshold, canny_config.max_threshold)
+        edges = cv2.Canny(
+            gray, canny_config.min_threshold, canny_config.max_threshold
+        )
         return edges
 
     @staticmethod
@@ -70,7 +73,8 @@ class CrosshairFinder:
         """Find the crosshair image on the screen.
 
         :param image: The haystack in which to look for.
-        :param crosshair: The type of the crosshair to find (image template is derived).
+        :param crosshair: The type of the crosshair to find (image
+            template is derived).
         :return: _description_
         """
         edges = self._get_edges(image, self.config)
@@ -79,7 +83,8 @@ class CrosshairFinder:
         best_match: CrosshairResult | None = None
         for scale, template in self.scaled_templates[crosshair].items():
             too_large = any(
-                template.shape[axis] > edges.shape[axis] for axis in (EAxis.Y, EAxis.X)
+                template.shape[axis] > edges.shape[axis]
+                for axis in (EAxis.Y, EAxis.X)
             )
             if too_large:
                 continue
@@ -102,7 +107,8 @@ class CrosshairFinder:
                 cv2.waitKey(self.config.debug.wait_key_milliseconds)
         return (
             best_match
-            if best_match is not None and best_match.confidence >= required_confidence
+            if best_match is not None
+            and best_match.confidence >= required_confidence
             else None
         )
 
@@ -110,13 +116,14 @@ class CrosshairFinder:
         self,
         image: MatLike,
     ) -> tuple[ECrosshair, Point] | None:
-        """Identify the crosshair in the image--among the registered crosshair types. It
-        will choose the match of the highest confidence, but discard results with too
-        low of a confidence--see the templating config.
+        """Identify the crosshair in the image--among the registered
+        crosshair types. It will choose the match of the highest
+        confidence, but discard results with too low of a confidence--
+        see the templating config.
 
         :param image: The image where to look.
-        :return: (crosshair, location) of the best match according to above filters, or
-            None if neither passed the threshold.
+        :return: (crosshair, location) of the best match according to
+            above filters, or None if neither passed the threshold.
         """
         results = {
             crosshair: result

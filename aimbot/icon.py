@@ -1,11 +1,13 @@
-"""A module containing logic creating the system tray icon for the Arcane Odyssey Aimbot
-program--including mode selection and exit options."""
+"""A module containing logic creating the system tray icon for the
+Arcane Odyssey Aimbot program--including mode selection and exit
+options."""
 
 from functools import partial
 from pathlib import Path
+from typing import Any
 
 from PIL import Image
-from pystray import Icon, Menu, MenuItem  # type: ignore
+from pystray import Icon, Menu, MenuItem
 
 from .context import Context
 from .enums import ECrosshair, EMode
@@ -14,7 +16,7 @@ SCRIPT_DIR = Path(__file__).parent
 
 
 def _toggle_mode(
-    *_,
+    *_: tuple[Any, ...],
     context: Context,
     mode: EMode,
 ) -> None:
@@ -27,7 +29,7 @@ def _toggle_mode(
 
 
 def _is_mode_checked(
-    *_,
+    *_: tuple[Any, ...],
     context: Context,
     mode: EMode,
 ) -> bool:
@@ -40,18 +42,21 @@ def _is_mode_checked(
     return context.modes[mode]
 
 
-def _quit(*_, context: Context) -> None:
+def _quit(*_: tuple[Any, ...], context: Context) -> None:
     """Mark in the context that the program should be terminated.
 
-    :param context: An object containing the runtime data of the program.
+    :param context: An object containing the runtime data of the
+        program.
     """
     context.should_close = True
 
 
 def create_menu(context: Context) -> Menu:
-    """Create a menu for the system tray icon, containing the different detection modes.
+    """Create a menu for the system tray icon, containing the different
+    detection modes.
 
-    :param is_ai_enabled: Determines whether we should disable the AI toggle.
+    :param is_ai_enabled: Determines whether we should disable the AI
+        toggle.
     :param mode_context: A dictionary containing the mode state.
     :return: A Menu object containing the different interactable items.
     """
@@ -73,7 +78,7 @@ def create_menu(context: Context) -> Menu:
     return Menu(ai_item, cv_item, exit_item)
 
 
-def create_icon(context: Context):
+def create_icon(context: Context) -> Icon:
     """Create a system tray icon with a menu.
 
     :param context: The runtime data of the program.

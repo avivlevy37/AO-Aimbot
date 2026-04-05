@@ -1,5 +1,5 @@
-"""A script that's intended to split the data randomly to training and validation
-sets."""
+"""A script that's intended to split the data randomly to training and
+validation sets."""
 
 # PYTHON_ARGCOMPLETE_OK
 import argparse
@@ -41,12 +41,15 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def split_images(images: Iterable[Path], ratio: float) -> tuple[list[Path], list[Path]]:
+def split_images(
+    images: Iterable[Path], ratio: float
+) -> tuple[list[Path], list[Path]]:
     """Split an iterable of images to two.
 
     :param images: An iterable of image paths.
     :param ratio: The ratio between the prior and latter split parts.
-    :return: Two image lists, with a approximately the requested length ratio.
+    :return: Two image lists, with a approximately the requested length
+        ratio.
     """
     assert 0 < ratio < 1, ratio
     image_list = list(images)
@@ -56,7 +59,9 @@ def split_images(images: Iterable[Path], ratio: float) -> tuple[list[Path], list
 
 
 def move_image_group(
-    image_group: Iterable[Path], group_destination: Path, labels: dict[str, Path]
+    image_group: Iterable[Path],
+    group_destination: Path,
+    labels: dict[str, Path],
 ) -> None:
     """
     Move the group of images to a new destination with two
@@ -98,7 +103,9 @@ def main() -> None:
     if not destination_path.exists():
         destination_path.mkdir(parents=True)
 
-    labels: dict[str, Path] = {label.stem: label for label in args.labels.iterdir()}
+    labels: dict[str, Path] = {
+        label.stem: label for label in args.labels.iterdir()
+    }
     for images, destination in zip(
         split_images(args.images.iterdir(), args.train_ratio),
         [destination_path / "train", destination_path / "val"],

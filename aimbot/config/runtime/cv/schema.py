@@ -1,4 +1,5 @@
-"""A module with the schema of the 'Runtime.CV' section of the config."""
+"""A module with the schema of the 'Runtime.CV' section of the
+config."""
 
 from pydantic import BaseModel
 

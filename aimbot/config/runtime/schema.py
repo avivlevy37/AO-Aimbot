@@ -1,4 +1,5 @@
-"""A module containing the schema of the 'Runtime' section of the config."""
+"""A module containing the schema of the 'Runtime' section of the
+config."""
 
 from pydantic import BaseModel, NonNegativeFloat
 

@@ -6,8 +6,6 @@ on:
     paths:
       - ".github/workflows/python-ci.yml"
       - "dev-requirements.txt"
-      - "mypy.ini"
-      - ".pylintrc"
       - "requirements.txt"
       - "**/pyproject.toml"
       - "**/*.py"
@@ -17,8 +15,6 @@ on:
     paths:
       - ".github/workflows/python-ci.yml"
       - "dev-requirements.txt"
-      - "mypy.ini"
-      - ".pylintrc"
       - "requirements.txt"
       - "**/pyproject.toml"
       - "**/*.py"
@@ -61,6 +57,9 @@ jobs:
 
       - name: Format docstrings
         run: docformatter --black --check --recursive .
+
+      - name: Format imports
+        run: isort .
 
       - name: Lint with PyLint
         run: |

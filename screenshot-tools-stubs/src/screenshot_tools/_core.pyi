@@ -3,9 +3,7 @@ from typing import Self
 
 from numpy import ndarray
 
-from ._handles import BaseHandle as BaseHandle
-from ._handles import MonitorHandle as MonitorHandle
-from ._handles import WindowHandle as WindowHandle
+from ._handles import BaseHandle
 
 class Capture:
     def __init__(

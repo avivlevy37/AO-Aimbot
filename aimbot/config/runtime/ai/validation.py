@@ -1,5 +1,6 @@
-"""A module containing logic to validate fields for the 'Runtime.AI' section of the
-config, as well as Pydantic annotated types with validation."""
+"""A module containing logic to validate fields for the 'Runtime.AI'
+section of the config, as well as Pydantic annotated types with
+validation."""
 
 from typing import Annotated
 
@@ -9,8 +10,8 @@ from ....enums import EClass
 
 
 def validate_detection_classes(class_list: list[str]) -> list[str]:
-    """Validate the comma-separated detection class to ensure they're all supported
-    classes.
+    """Validate the comma-separated detection class to ensure they're
+    all supported classes.
 
     :param class_list: A list of class names.
     :raise ValueError: If an element is not a valid EClass value.

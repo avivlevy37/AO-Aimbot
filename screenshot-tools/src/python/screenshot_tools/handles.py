@@ -1,6 +1,8 @@
-from ._handles import BaseHandle, MonitorHandle, WindowHandle
+# pylint: disable=import-error
+from ._handles import BaseHandle, MonitorHandle
 from ._handles import Point as _Point
 from ._handles import Rectangle as _Rectangle
+from ._handles import WindowHandle
 
 
 class Point(_Point):

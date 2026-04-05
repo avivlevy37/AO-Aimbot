@@ -86,7 +86,7 @@ def main() -> None:
     )
 
     icon = create_icon(context)
-    icon_thread = Thread(target=icon.run, daemon=True)  # type: ignore
+    icon_thread = Thread(target=icon.run, daemon=True)
     icon_thread.start()
 
     while not context.should_close:
@@ -106,7 +106,7 @@ def main() -> None:
             sleep(config.runtime.interval_sleep)
 
         if context.modes[EMode.AI]:
-            results: list[Results] | None = (  # type: ignore
+            results: list[Results] | None = (
                 model(screenshot) if model is not None else None
             )
             debug.show_model_matches(context, screenshot, results)

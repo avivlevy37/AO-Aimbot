@@ -11,8 +11,8 @@ from .enums import EWindowAttr
 
 
 def _get_window_attr(window: Window, attr: EWindowAttr) -> int:
-    """A helper function designed to get one registered attribute of the window--
-    probably one that's related to its dimensions.
+    """A helper function designed to get one registered attribute of the
+    window-- probably one that's related to its dimensions.
 
     :param window: The window object whose attribute to fetch.
     :param attr: One of the supported window attributes.
@@ -26,7 +26,8 @@ def _get_window_attr(window: Window, attr: EWindowAttr) -> int:
 
 
 def pillow_to_opencv(pil_image: Image) -> MatLike:
-    """Convert a PIL.Image.Image image object to an OpenCV-supported format.
+    """Convert a PIL.Image.Image image object to an OpenCV-supported
+    format.
 
     :param pil_image: An image in Pillow's format.
     :return: The same image in OpenCV's format.

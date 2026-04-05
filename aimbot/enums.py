@@ -4,7 +4,8 @@ from enum import IntEnum, StrEnum, auto
 
 
 class EAxis(IntEnum):
-    """An enum class representing the indices of the different axes of OpenCV images."""
+    """An enum class representing the indices of the different axes of
+    OpenCV images."""
 
     Y = 0
     X = 1
@@ -13,15 +14,15 @@ class EAxis(IntEnum):
 
 
 class EClass(StrEnum):
-    """An enum class representing the supported classes that our fine-tuned model can
-    recognize."""
+    """An enum class representing the supported classes that our fine-
+    tuned model can recognize."""
 
     HUMANOID = auto()
 
 
 class ECrosshair(StrEnum):
-    """An enum class containing the Arcane Odyssey crosshairs that are supported for
-    detection."""
+    """An enum class containing the Arcane Odyssey crosshairs that are
+    supported for detection."""
 
     AIMED = "aimed.png"
     NEUTRAL = "neutral.png"
@@ -35,6 +36,7 @@ class EMode(StrEnum):
 
 
 class EWindowName(StrEnum):
-    """An enum class representing different window names used throughout the program."""
+    """An enum class representing different window names used throughout
+    the program."""
 
     PROCESSED = "Processed"

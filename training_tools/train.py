@@ -35,7 +35,7 @@ def main() -> None:
     assert dataset_yaml.is_file()
 
     model = YOLO(model_path or args.model_name)
-    model.train(  # type: ignore
+    model.train(
         data=dataset_yaml,
         epochs=300,
         imgsz=768,

@@ -1,4 +1,5 @@
-"""A module containing the context used by the Aimbot program to function."""
+"""A module containing the context used by the Aimbot program to
+function."""
 
 import logging
 from typing import Annotated
@@ -13,7 +14,8 @@ def _validate_log_level(level_name: str) -> str:
     """Ensure the level name is registered in the logging library.
 
     :param level_name: The level name to validate.
-    :raises ValueError: If the level name is not in logging.getLevelNamesMapping().
+    :raises ValueError: If the level name is not in
+        logging.getLevelNamesMapping().
     :return: The same value.
     """
     valid_names = list(logging.getLevelNamesMapping())
@@ -28,7 +30,8 @@ LogLevel = Annotated[str, AfterValidator(_validate_log_level)]
 
 
 class Context(BaseModel):
-    """A class representing the data used by the Aimbot program to function."""
+    """A class representing the data used by the Aimbot program to
+    function."""
 
     config: Config
     is_ai_enabled: bool

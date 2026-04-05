@@ -1,6 +1,7 @@
-from ._handles import BaseHandle, MonitorHandle, WindowHandle
+from ._handles import BaseHandle, MonitorHandle
 from ._handles import Point as _Point
 from ._handles import Rectangle as _Rectangle
+from ._handles import WindowHandle
 
 __all__ = ["BaseHandle", "MonitorHandle", "Point", "Rectangle", "WindowHandle"]
 
@@ -14,4 +15,6 @@ class Rectangle(_Rectangle):
     left: int
     bottom: int
     right: int
-    def __init__(self, top: int, left: int, bottom: int, right: int) -> None: ...
+    def __init__(
+        self, top: int, left: int, bottom: int, right: int
+    ) -> None: ...
