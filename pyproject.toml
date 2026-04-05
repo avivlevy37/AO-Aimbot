@@ -34,7 +34,6 @@ ignore = [
     "venv",
     "vcpkg",
 ]
-ignore-patterns = [".*\\.pyi$"]
 
 [tool.pylint.design]
 min-public-methods = 0
