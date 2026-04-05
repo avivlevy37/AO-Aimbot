@@ -55,7 +55,6 @@ jobs:
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON `
             -DSCREENSHOT_TOOLS_BUILD_PYTHON=OFF `
             -DSCREENSHOT_TOOLS_BUILD_MAIN=OFF `
-            -DCMAKE_TOOLCHAIN_FILE="${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake"
 
       - name: Lint C++ code
         uses: cpp-linter/cpp-linter-action@v2
