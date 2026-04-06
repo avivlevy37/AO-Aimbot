@@ -23,7 +23,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VCPKG_ROOT: ${{ github.workspace }}/vcpkg
   VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg_cache
   VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/vcpkg_cache,readwrite"
 
@@ -55,7 +54,7 @@ jobs:
 
       - uses: lukka/run-vcpkg@v11
         with:
-          vcpkgDirectory: ${{ env.VCPKG_ROOT }}
+          vcpkgDirectory: ${{ github.workspace}}/vcpkg
           binaryCachePath: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
 
@@ -139,7 +138,7 @@ jobs:
 
       - uses: lukka/run-vcpkg@v11
         with:
-          vcpkgDirectory: ${{ env.VCPKG_ROOT }}
+          vcpkgDirectory: ${{ github.workspace}}/vcpkg
           binaryCachePath: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
 
