@@ -45,21 +45,13 @@ jobs:
 
       - uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Pull vcpkg cache
-        uses: actions/download-artifact@v7
-        with:
-          name: vcpkg-cache
-          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
-        continue-on-error: true
-
       - uses: lukka/run-vcpkg@v11
         with:
           vcpkgDirectory: ${{ github.workspace}}/vcpkg
           binaryCachePath: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
 
-      - name: Cache build
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: screenshot-tools/build
           key: ${{ runner.os }}-build-${{ hashFiles(
@@ -144,8 +136,7 @@ jobs:
           binaryCachePath: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
 
-      - name: Cache build
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: screenshot-tools/build
           key: ${{ runner.os }}-build-py${{ matrix.python-version }}-${{ hashFiles('screenshot-tools/**') }}
