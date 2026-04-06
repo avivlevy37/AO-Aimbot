@@ -50,6 +50,18 @@ jobs:
           vcpkgDirectory: ${{ env.VCPKG_ROOT }}
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
 
+      - name: Cache build
+        uses: actions/cache@v4
+        with:
+          path: screenshot-tools/build
+          key: ${{ runner.os }}-build-${{ hashFiles(
+              'screenshot-tools/vcpkg.json',
+              'screenshot-tools/CMakePresets.json',
+              'screenshot-tools/**/CMakeLists.txt',
+              'screenshot-tools/src/cpp/**'
+            ) }}
+          restore-keys: ${{ runner.os }}-build-
+
       - name: Configure C++ core
         run: |
           cd screenshot-tools
@@ -106,6 +118,13 @@ jobs:
         with:
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
           vcpkgDirectory: ${{ env.VCPKG_ROOT }}
+
+      - name: Cache build
+        uses: actions/cache@v4
+        with:
+          path: screenshot-tools/build
+          key: ${{ runner.os }}-build-py${{ matrix.python-version }}-${{ hashFiles('screenshot-tools/**') }}
+          restore-keys: ${{ runner.os }}-build-py${{ matrix.python-version }}-
 
       - name: Build pybind11 modules
         run: |
