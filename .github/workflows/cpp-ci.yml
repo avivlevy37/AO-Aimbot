@@ -45,6 +45,12 @@ jobs:
 
       - uses: ilammy/msvc-dev-cmd@v1
 
+      - name: Ensure vcpkg cache exists
+        run: |
+          if (!(Test-Path -Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}")) {
+            New-Item -ItemType Directory -Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}" -Force
+          }
+
       - uses: lukka/run-vcpkg@v11
         with:
           vcpkgDirectory: ${{ github.workspace}}/vcpkg
