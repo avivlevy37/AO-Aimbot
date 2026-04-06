@@ -70,11 +70,10 @@ jobs:
 
       - name: Configure C++ core
         run: |
-          cd screenshot-tools
-
           cmake --preset windows-msvc-release `
             -DSCREENSHOT_TOOLS_BUILD_PYTHON=OFF `
             -DSCREENSHOT_TOOLS_BUILD_MAIN=OFF
+        working-directory: ${{ github.workspace }}/screenshot-tools
 
       - name: Push vcpkg cache
         uses: actions/upload-artifact@v7
@@ -95,11 +94,8 @@ jobs:
         if: steps.linter.outputs.checks-failed > 0
         run: exit 1
 
-      - name: Build C++ core
-        run: |
-          cd screenshot-tools
-
-          cmake --build --preset windows-msvc-release
+      - run: cmake --build --preset windows-msvc-release
+        working-directory: ${{ github.workspace }}/screenshot-tools
 
 
   python-wheel:
@@ -150,12 +146,11 @@ jobs:
 
       - name: Build pybind11 modules
         run: |
-          cd screenshot-tools
-
           python -m pip install . `
             --config-setting=build.verbose=true `
             --config-settings=cmake.args="--preset=windows-msvc-release" `
             --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_PYTHON=ON `
             --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_MAIN=OFF
+        working-directory: ${{ github.workspace }}/screenshot-tools
         env:
           SKBUILD_BUILD_DIR: build
