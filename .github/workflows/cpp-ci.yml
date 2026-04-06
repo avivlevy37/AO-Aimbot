@@ -52,6 +52,12 @@ jobs:
           key: ${{ runner.os }}-vcpkg-${{ hashFiles('screenshot-tools/vcpkg.json') }}
           restore-keys: ${{ runner.os }}-vcpkg-
 
+      - name: Ensure vcpkg cache exists
+        run: |
+          if (!(Test-Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}")) {
+            New-Item -ItemType Directory -Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}"
+          }
+
       - uses: lukka/run-vcpkg@v11
         with:
           vcpkgDirectory: ${{ github.workspace}}/vcpkg
@@ -93,10 +99,6 @@ jobs:
       - name: Build C++ core
         run: |
           cd screenshot-tools
-          
-          if (!(Test-Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}")) {
-            New-Item -ItemType Directory -Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}"
-          }
 
           cmake --build --preset windows-msvc-release
 
@@ -136,6 +138,12 @@ jobs:
           key: ${{ runner.os }}-vcpkg-${{ hashFiles('screenshot-tools/vcpkg.json') }}
           restore-keys: ${{ runner.os }}-vcpkg-
 
+      - name: Ensure vcpkg cache exists
+        run: |
+          if (!(Test-Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}")) {
+            New-Item -ItemType Directory -Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}"
+          }
+
       - uses: lukka/run-vcpkg@v11
         with:
           vcpkgDirectory: ${{ github.workspace}}/vcpkg
@@ -152,10 +160,6 @@ jobs:
       - name: Build pybind11 modules
         run: |
           cd screenshot-tools
-
-           if (!(Test-Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}")) {
-            New-Item -ItemType Directory -Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}"
-          }
 
           python -m pip install . `
             --config-setting=build.verbose=true `
