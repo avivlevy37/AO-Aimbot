@@ -23,8 +23,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg_cache
-  VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/vcpkg_cache,readwrite"
+  VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/screenshot-tools/build/vcpkg_installed
+  VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/screenshot-tools/build/vcpkg_installed,readwrite"
 
 jobs:
   build-cpp-core:
@@ -51,19 +51,6 @@ jobs:
           name: vcpkg-cache
           path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
         continue-on-error: true
-
-      - name: Cache vcpkg
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
-          key: ${{ runner.os }}-vcpkg-${{ hashFiles('screenshot-tools/vcpkg.json') }}
-          restore-keys: ${{ runner.os }}-vcpkg-
-
-      - name: Ensure vcpkg cache exists
-        run: |
-          if (!(Test-Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}")) {
-            New-Item -ItemType Directory -Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}"
-          }
 
       - uses: lukka/run-vcpkg@v11
         with:
