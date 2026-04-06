@@ -45,6 +45,13 @@ jobs:
 
       - uses: ilammy/msvc-dev-cmd@v1
 
+      - name: Pull vcpkg cache
+        uses: actions/download-artifact@v7
+        with:
+          name: vcpkg-cache
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+        continue-on-error: true
+
       - name: Cache vcpkg
         uses: actions/cache@v4
         with:
@@ -83,6 +90,13 @@ jobs:
           cmake --preset windows-msvc-release `
             -DSCREENSHOT_TOOLS_BUILD_PYTHON=OFF `
             -DSCREENSHOT_TOOLS_BUILD_MAIN=OFF
+
+      - name: Push vcpkg cache
+        uses: actions/upload-artifact@v7
+        with:
+          name: vcpkg-cache
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          overwrite: true
 
       - name: Lint C++ code
         uses: cpp-linter/cpp-linter-action@v2
@@ -131,18 +145,11 @@ jobs:
 
       - uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Cache vcpkg
-        uses: actions/cache@v4
+      - name: Pull vcpkg cache
+        uses: actions/download-artifact@v7
         with:
+          name: vcpkg-cache
           path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
-          key: ${{ runner.os }}-vcpkg-${{ hashFiles('screenshot-tools/vcpkg.json') }}
-          restore-keys: ${{ runner.os }}-vcpkg-
-
-      - name: Ensure vcpkg cache exists
-        run: |
-          if (!(Test-Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}")) {
-            New-Item -ItemType Directory -Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}"
-          }
 
       - uses: lukka/run-vcpkg@v11
         with:
