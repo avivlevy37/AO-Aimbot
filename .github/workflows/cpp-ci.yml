@@ -73,11 +73,6 @@ jobs:
       - name: Build C++ core
         run: cmake --build --preset windows-msvc-release
 
-      - name: Upload C++ build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cpp-core
-          path: screenshot-tools/build
 
   python-wheel:
     needs: build-cpp-core
@@ -109,12 +104,7 @@ jobs:
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
           vcpkgDirectory: ${{ env.VCPKG_ROOT }}
 
-      - uses: actions/download-artifact@v4
-        with:
-          name: cpp-core
-          path: screenshot-tools/build
-
-      - name: Build Python extension (relink only)
+      - name: Build pybind11 modules
         run: |
           cd screenshot-tools
           python -m pip install . `
