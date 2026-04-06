@@ -56,6 +56,7 @@ jobs:
       - uses: lukka/run-vcpkg@v11
         with:
           vcpkgDirectory: ${{ env.VCPKG_ROOT }}
+          binaryCachePath: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
 
       - name: Cache build
@@ -138,8 +139,9 @@ jobs:
 
       - uses: lukka/run-vcpkg@v11
         with:
-          vcpkgJsonGlob: screenshot-tools/vcpkg.json
           vcpkgDirectory: ${{ env.VCPKG_ROOT }}
+          binaryCachePath: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          vcpkgJsonGlob: screenshot-tools/vcpkg.json
 
       - name: Cache build
         uses: actions/cache@v4
