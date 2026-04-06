@@ -25,7 +25,6 @@ concurrency:
 env:
   VCPKG_ROOT: ${{ github.workspace }}/vcpkg
   VCPKG_BINARY_SOURCES: clear;x-gha,readwrite
-  CMAKE_TOOLCHAIN_FILE: ${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake
 
 jobs:
   build-cpp-core:
@@ -53,13 +52,11 @@ jobs:
 
       - name: Configure C++ core
         run: |
-          cmake -S screenshot-tools -B screenshot-tools/build `
-            -G Ninja `
-            -DCMAKE_BUILD_TYPE=Release `
-            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON `
+          cd screenshot-tools
+
+          cmake --preset windows-msvc-release `
             -DSCREENSHOT_TOOLS_BUILD_PYTHON=OFF `
-            -DSCREENSHOT_TOOLS_BUILD_MAIN=OFF `
-            -DCMAKE_TOOLCHAIN_FILE=${{ env.CMAKE_TOOLCHAIN_FILE }}
+            -DSCREENSHOT_TOOLS_BUILD_MAIN=OFF
 
       - name: Lint C++ code
         uses: cpp-linter/cpp-linter-action@v2
@@ -74,7 +71,7 @@ jobs:
         run: exit 1
 
       - name: Build C++ core
-        run: cmake --build screenshot-tools/build --config Release
+        run: cmake --build --preset windows-msvc-release
 
       - name: Upload C++ build artifact
         uses: actions/upload-artifact@v4
@@ -120,9 +117,10 @@ jobs:
       - name: Build Python extension (relink only)
         run: |
           cd screenshot-tools
-          python -m pip install --verbose . `
+          python -m pip install . `
+            --config-setting=build.verbose=true `
+            --config-settings=cmake.preset="windows-msvc-release" `
             --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_PYTHON=ON `
-            --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_MAIN=OFF `
-            --config-settings=cmake.define.CMAKE_TOOLCHAIN_FILE="${{ env.CMAKE_TOOLCHAIN_FILE }}"
+            --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_MAIN=OFF
         env:
           SKBUILD_BUILD_DIR: build
