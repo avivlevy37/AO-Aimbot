@@ -24,7 +24,8 @@ concurrency:
 
 env:
   VCPKG_ROOT: ${{ github.workspace }}/vcpkg
-  VCPKG_BINARY_SOURCES: clear;x-gha,readwrite
+  VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg_cache
+  VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/vcpkg_cache,readwrite"
 
 jobs:
   build-cpp-core:
@@ -44,6 +45,13 @@ jobs:
             core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
 
       - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Cache vcpkg
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: ${{ runner.os }}-vcpkg-${{ hashFiles('screenshot-tools/vcpkg.json') }}
+          restore-keys: ${{ runner.os }}-vcpkg-
 
       - uses: lukka/run-vcpkg@v11
         with:
@@ -83,7 +91,14 @@ jobs:
         run: exit 1
 
       - name: Build C++ core
-        run: cmake --build --preset windows-msvc-release
+        run: |
+          cd screenshot-tools
+          
+          if (!(Test-Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}")) {
+            New-Item -ItemType Directory -Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}"
+          }
+
+          cmake --build --preset windows-msvc-release
 
 
   python-wheel:
@@ -114,6 +129,13 @@ jobs:
 
       - uses: ilammy/msvc-dev-cmd@v1
 
+      - name: Cache vcpkg
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: ${{ runner.os }}-vcpkg-${{ hashFiles('screenshot-tools/vcpkg.json') }}
+          restore-keys: ${{ runner.os }}-vcpkg-
+
       - uses: lukka/run-vcpkg@v11
         with:
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
@@ -129,6 +151,11 @@ jobs:
       - name: Build pybind11 modules
         run: |
           cd screenshot-tools
+
+           if (!(Test-Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}")) {
+            New-Item -ItemType Directory -Path "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}"
+          }
+
           python -m pip install . `
             --config-setting=build.verbose=true `
             --config-settings=cmake.preset="windows-msvc-release" `
