@@ -56,6 +56,13 @@ jobs:
             ) }}
           restore-keys: ${{ runner.os }}-build-
 
+      - name: Pull vcpkg cache
+        uses: actions/download-artifact@v7
+        with:
+          name: vcpkg-cache
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+        continue-on-error: true
+
       - uses: lukka/run-vcpkg@v11
         with:
           vcpkgDirectory: ${{ github.workspace}}/vcpkg
