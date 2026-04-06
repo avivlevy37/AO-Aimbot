@@ -163,7 +163,7 @@ jobs:
 
           python -m pip install . `
             --config-setting=build.verbose=true `
-            --config-settings=cmake.preset="windows-msvc-release" `
+            --config-settings=cmake.args="--preset=windows-msvc-release" `
             --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_PYTHON=ON `
             --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_MAIN=OFF
         env:
