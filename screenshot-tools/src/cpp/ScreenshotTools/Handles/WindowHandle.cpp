@@ -7,7 +7,7 @@
 
 namespace ScreenshotTools::Handles {
     WindowHandle::WindowHandle(const std::string &windowName)
-        : m_window{FindWindowA(windowName.c_str(), nullptr)} {
+        : m_window{FindWindowA(nullptr, windowName.c_str())} {
         if (!m_window) {
             std::stringstream message;
             message << "Cannot find window: " << windowName;
