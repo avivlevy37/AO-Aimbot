@@ -31,6 +31,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--log-level",
         choices=logging.getLevelNamesMapping().keys(),
+        default=logging.getLevelName(logging.WARNING),
     )
     parser.add_argument(
         "--config",
