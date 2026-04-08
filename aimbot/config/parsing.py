@@ -17,7 +17,7 @@ SCRIPT_DIR = Path(__file__).parent
 DEFAULT_CONFIG: dict[str, dict[str, object]] = {
     "Debug": {
         "IsDebug": False,
-        "WaitKeyMilliseconds": 0,
+        "WaitKeyMilliseconds": 1,
     },
     "Runtime": {
         "IntervalInSeconds": 0,
