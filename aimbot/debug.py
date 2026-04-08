@@ -15,6 +15,14 @@ STOP_KEYS = {ESCAPE, ord("q")}
 
 DEBUG_WINDOWS = (EWindowName.PROCESSED,)
 
+AIMED_COLOR = (0, 0, 255)
+NEUTRAL_COLOR = (255, 128, 0)
+
+CROSSHAIR_TO_COLOR = {
+    ECrosshair.NEUTRAL: NEUTRAL_COLOR,
+    ECrosshair.AIMED: AIMED_COLOR,
+}
+
 
 def should_close(key: int, window_names: Iterable[EWindowName]) -> bool:
     """Check whether the user has interacted with OpenCV's debugging
@@ -87,15 +95,14 @@ def show_template_matches(
         return
     if match is not None:
         crosshair, point = match
-        if crosshair != ECrosshair.AIMED:
-            return
-        logging.debug("Found aimed crosshair at: %s", point)
+        if crosshair == ECrosshair.AIMED:
+            logging.debug("Found aimed crosshair at: %s", point)
         screenshot = cv2.circle(
             screenshot,
             point,
-            5,
-            (0, 0, 255),
-            5,
+            16,
+            CROSSHAIR_TO_COLOR[crosshair],
+            2,
         )
     cv2.imshow(EWindowName.PROCESSED, screenshot)
     key = cv2.waitKey(context.config.debug.wait_key_milliseconds)
