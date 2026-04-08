@@ -78,6 +78,23 @@ class CrosshairFinder:
 
         return center_x, center_y
 
+    @staticmethod
+    def _crop_match(
+            image: MatLike,
+            center: tuple[int, int],
+            template: MatLike,
+    ) -> MatLike:
+        center_x, center_y = center
+        height, width, _ = template.shape
+
+        top = center_y - height // 2
+        bottom = center_y + height // 2
+
+        left = center_x - width // 2
+        right = center_x + width // 2
+
+        return image[top:bottom, left:right]
+
     def find_crosshair(
         self,
         image: MatLike,
