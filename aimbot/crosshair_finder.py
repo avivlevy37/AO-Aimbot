@@ -1,12 +1,11 @@
 """A module containing the CrosshairFinder class helping in CV-based
 crosshair detection and auto-shooting."""
 
-from pathlib import Path
+import os
 from math import dist
 from typing import Iterable, NamedTuple
 
 import cv2
-import numpy as np
 from cv2.typing import MatLike, Point
 
 from .config import Config
@@ -24,7 +23,6 @@ class CrosshairResult(NamedTuple):
 
     point: Point
     confidence: float
-    scale: float
 
 
 class CrosshairFinder:
@@ -40,37 +38,29 @@ class CrosshairFinder:
         )
         return edges
 
-    @staticmethod
-    def _iter_scales(config: Config) -> np.ndarray:
-        template_config = config.runtime.cv.templating
-        return np.linspace(
-            template_config.min_scale,
-            template_config.max_scale,
-            template_config.steps,
-        )
-
     def __init__(self, config: Config) -> None:
-        asset_dir = Path(config.runtime.asset_dir)
+        asset_dir = config.runtime.asset_dir
         self.config = config
-        self.scaled_templates: dict[
-            ECrosshair,
-            dict[float, MatLike],
-        ] = {}
+        self.required_confidence = config.runtime.cv.templating.confidence
+
+        crosshair_path = os.path.join(
+            asset_dir,
+            config.runtime.cv.templating.crosshair_asset_name,
+        )
+        crosshair_image = cv2.imread(crosshair_path, cv2.IMREAD_UNCHANGED)
+        assert crosshair_image is not None, crosshair_path
+        assert crosshair_image.shape[EAxis.CHANNELS] == BGRA_CHANNELS
+
+        self.crosshair_image = crosshair_image
+
+        self.centers: dict[ECrosshair, MatLike] = {}
         for crosshair in ECrosshair:
-            template = cv2.imread(str(asset_dir / crosshair))
-            assert template is not None
-            self.scaled_templates[crosshair] = {
-                scale: self._get_edges(
-                    cv2.resize(
-                        template,
-                        dsize=None,
-                        fx=scale,
-                        fy=scale,
-                    ),
-                    config,
-                )
-                for scale in self._iter_scales(config)
-            }
+            template_path = os.path.join(asset_dir, crosshair)
+            template_image = cv2.imread(template_path, cv2.IMREAD_UNCHANGED)
+            assert template_image is not None, template_path
+            assert template_image.shape[EAxis.CHANNELS] == BGRA_CHANNELS
+
+            self.centers[crosshair] = template_image
 
     @staticmethod
     def _find_center_point(
@@ -134,40 +124,34 @@ class CrosshairFinder:
             template is derived).
         :return: _description_
         """
-        edges = self._get_edges(image, self.config)
-
-        required_confidence = self.config.runtime.cv.templating.confidence
-        best_match: CrosshairResult | None = None
-        for scale, template in self.scaled_templates[crosshair].items():
-            too_large = any(
-                template.shape[axis] > edges.shape[axis]
-                for axis in (EAxis.Y, EAxis.X)
-            )
-            if too_large:
-                continue
-            current_match = cv2.matchTemplate(
-                edges,
-                template,
-                cv2.TM_CCOEFF_NORMED,
-            )
-            _, max_value, _, max_location = cv2.minMaxLoc(current_match)
-            if best_match is None or max_value > best_match.confidence:
-                best_match = CrosshairResult(max_location, max_value, scale)
-                circled = cv2.circle(
-                    current_match,
-                    max_location,
-                    10,
-                    (0, 0, 255),
-                    4,
-                )
-                cv2.imshow("matched", circled)
-                cv2.waitKey(self.config.debug.wait_key_milliseconds)
-        return (
-            best_match
-            if best_match is not None
-            and best_match.confidence >= required_confidence
-            else None
+        template_too_big = any(
+            self.crosshair_image.shape[axis] > image.shape[axis]
+            for axis in (EAxis.Y, EAxis.X)
         )
+        assert not template_too_big
+
+        colored_match = cv2.matchTemplate(
+            image,
+            self.crosshair_image,
+            cv2.TM_CCOEFF_NORMED,
+        )
+        _, confidence, _, top_left = cv2.minMaxLoc(colored_match)
+
+        if confidence < self.required_confidence:
+            return None
+
+        center_point = self._find_center_point(top_left, self.crosshair_image)
+        crosshair_center = self.centers[crosshair]
+        detected_center = self._crop_match(
+            image,
+            center_point,
+            crosshair_center,
+        )
+        confidence = self._calculate_color_confidence(
+            crosshair_center,
+            detected_center,
+        )
+        return CrosshairResult(center_point, confidence)
 
     def identify_crosshair(
         self,
