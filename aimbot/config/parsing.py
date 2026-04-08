@@ -10,7 +10,6 @@ from .debug import DebugConfig
 from .runtime import RuntimeConfig
 from .runtime.ai import AIConfig
 from .runtime.cv import CVConfig
-from .runtime.cv.canny import CannyConfig
 from .runtime.cv.templating import TemplatingConfig
 from .schema import Config
 
@@ -31,15 +30,9 @@ DEFAULT_CONFIG: dict[str, dict[str, object]] = {
         "ModelName": "yolov8n.pt",
         "DetectionClasses": ",".join([EClass.HUMANOID]),
     },
-    "Runtime.CV.Canny": {
-        "MinThreshold": 66,
-        "MaxThreshold": 200,
-    },
     "Runtime.CV.Templating": {
         "ConfidenceThreshold": 0.6,
         "CrosshairAsset": "crosshair.png",
-        "CannyMinThreshold": 66,
-        "CannyMaxThreshold": 200,
     },
 }
 DEFAULT_CONFIG_PATH = Path("~/.ao-aimbot/config.ini").expanduser()
@@ -98,16 +91,6 @@ def parse_config(config_path: Path | None = None) -> Config:
                 ).split(","),
             ),
             cv=CVConfig(
-                canny=CannyConfig(
-                    min_threshold=parser.getint(
-                        "Runtime.CV.Canny",
-                        "MinThreshold",
-                    ),
-                    max_threshold=parser.getint(
-                        "Runtime.CV.Canny",
-                        "MaxThreshold",
-                    ),
-                ),
                 templating=TemplatingConfig(
                     confidence=parser.getfloat(
                         "Runtime.CV.Templating",
