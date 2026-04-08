@@ -75,13 +75,13 @@ class CrosshairFinder:
     @staticmethod
     def _find_center_point(
             top_left: Point,
-            crosshair: MatLike,
+            template: MatLike,
     ) -> tuple[int, int]:
         top_left_x, top_left_y = top_left
-        crosshair_height, crosshair_width, _ = crosshair.shape
+        height, width, _ = template.shape
 
-        center_x = top_left_x + crosshair_width // 2
-        center_y = top_left_y + crosshair_height // 2
+        center_x = top_left_x + width // 2
+        center_y = top_left_y + height // 2
 
         return center_x, center_y
 
