@@ -24,6 +24,7 @@ DEFAULT_CONFIG: dict[str, dict[str, object]] = {
         "IntervalInSeconds": 0,
         "SleepIfWindowNotFound": 2,
         "AssetDirectory": str(SCRIPT_DIR.parent.parent / "assets"),
+        "IconAsset": "icon.png",
     },
     "Runtime.AI": {
         "IsEnabled": True,
@@ -131,5 +132,6 @@ def parse_config(config_path: Path | None = None) -> Config:
             interval_sleep=parser.getfloat("Runtime", "IntervalInSeconds"),
             window_sleep=parser.getfloat("Runtime", "SleepIfWindowNotFound"),
             asset_dir=parser.get("Runtime", "AssetDirectory"),
+            icon_asset=parser.get("Runtime", "IconAsset"),
         ),
     )

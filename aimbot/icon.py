@@ -2,6 +2,7 @@
 Arcane Odyssey Aimbot program--including mode selection and exit
 options."""
 
+import os
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -82,10 +83,12 @@ def create_icon(context: Context) -> Icon:
     :param context: The runtime data of the program.
     :return: An Icon object of an aimed crosshair with a toggle menu.
     """
-    asset_dir = Path(context.config.runtime.asset_dir)
+    asset_dir = context.config.runtime.asset_dir
+    icon_asset = context.config.runtime.icon_asset
+    icon_path = os.path.join(asset_dir, icon_asset)
     return Icon(
         name=SCRIPT_DIR.parent.name,
-        icon=Image.open(asset_dir / ECrosshair.AIMED),
+        icon=Image.open(icon_path),
         title="AO Aimbot",
         menu=create_menu(context),
     )
