@@ -36,9 +36,6 @@ DEFAULT_CONFIG: dict[str, dict[str, object]] = {
         "MaxThreshold": 200,
     },
     "Runtime.CV.Templating": {
-        "MinScale": 0.5,
-        "MaxScale": 2.0,
-        "ScalingSteps": 10,
         "ConfidenceThreshold": 0.6,
         "CrosshairAsset": "crosshair.png",
         "CannyMinThreshold": 66,
@@ -112,18 +109,6 @@ def parse_config(config_path: Path | None = None) -> Config:
                     ),
                 ),
                 templating=TemplatingConfig(
-                    min_scale=parser.getfloat(
-                        "Runtime.CV.Templating",
-                        "MinScale",
-                    ),
-                    max_scale=parser.getfloat(
-                        "Runtime.CV.Templating",
-                        "MaxScale",
-                    ),
-                    steps=parser.getint(
-                        "Runtime.CV.Templating",
-                        "ScalingSteps",
-                    ),
                     confidence=parser.getfloat(
                         "Runtime.CV.Templating",
                         "ConfidenceThreshold",
