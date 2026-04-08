@@ -2,14 +2,21 @@
 crosshair detection and auto-shooting."""
 
 from pathlib import Path
-from typing import NamedTuple
+from math import dist
+from typing import Iterable, NamedTuple
 
 import cv2
 import numpy as np
 from cv2.typing import MatLike, Point
 
 from .config import Config
-from .enums import EAxis, ECrosshair
+from .enums import EAxis, EBgraChannel, ECrosshair
+
+BGRA_CHANNELS = len(tuple(EBgraChannel))
+MAX_BGRA_DISTANCE = dist(
+    (0, 0, 0, 0),
+    (255, 255, 255, 255),
+)
 
 
 class CrosshairResult(NamedTuple):
@@ -94,6 +101,26 @@ class CrosshairFinder:
         right = center_x + width // 2
 
         return image[top:bottom, left:right]
+
+    @staticmethod
+    def _get_bgra_mean_pixel(image: MatLike) -> Iterable[float]:
+        return image.reshape(-1, BGRA_CHANNELS).mean(axis=0)
+
+    @classmethod
+    def _calculate_color_confidence(
+            cls,
+            crosshair_center: MatLike,
+            detected_center: MatLike,
+    ) -> float:
+        center_mean = cls._get_bgra_mean_pixel(crosshair_center)
+        detected_mean = cls._get_bgra_mean_pixel(detected_center)
+
+        distance = dist(center_mean, detected_mean)
+
+        # 0 distance means 100% confidence
+        confidence = MAX_BGRA_DISTANCE - distance
+        normalized_confidence = confidence / MAX_BGRA_DISTANCE
+        return normalized_confidence
 
     def find_crosshair(
         self,
