@@ -65,6 +65,19 @@ class CrosshairFinder:
                 for scale in self._iter_scales(config)
             }
 
+    @staticmethod
+    def _find_center_point(
+            top_left: Point,
+            crosshair: MatLike,
+    ) -> tuple[int, int]:
+        top_left_x, top_left_y = top_left
+        crosshair_height, crosshair_width, _ = crosshair.shape
+
+        center_x = top_left_x + crosshair_width // 2
+        center_y = top_left_y + crosshair_height // 2
+
+        return center_x, center_y
+
     def find_crosshair(
         self,
         image: MatLike,
