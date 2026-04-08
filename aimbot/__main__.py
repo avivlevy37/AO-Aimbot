@@ -115,8 +115,6 @@ def main() -> None:
 
         if context.modes[EMode.CV]:
             result = finder.identify_crosshair(screenshot)
-            if result is None:
-                continue
             debug.show_template_matches(context, screenshot, result)
             if context.should_close:
                 continue

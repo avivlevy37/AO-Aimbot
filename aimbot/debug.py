@@ -73,7 +73,7 @@ def show_model_matches(
 def show_template_matches(
     context: Context,
     screenshot: MatLike,
-    match: tuple[ECrosshair, Point],
+    match: tuple[ECrosshair, Point] | None,
 ) -> None:
     """Display where the crosshair was found using CV and template
     matching. Will update context to stop running, see should_close()
@@ -85,17 +85,18 @@ def show_template_matches(
     """
     if not context.is_debug:
         return
-    crosshair, point = match
-    if crosshair != ECrosshair.AIMED:
-        return
-    logging.debug("Found aimed crosshair at: %s", point)
-    processed = cv2.circle(
-        screenshot,
-        point,
-        5,
-        (0, 0, 255),
-        5,
-    )
-    cv2.imshow(EWindowName.PROCESSED, processed)
+    if match is not None:
+        crosshair, point = match
+        if crosshair != ECrosshair.AIMED:
+            return
+        logging.debug("Found aimed crosshair at: %s", point)
+        screenshot = cv2.circle(
+            screenshot,
+            point,
+            5,
+            (0, 0, 255),
+            5,
+        )
+    cv2.imshow(EWindowName.PROCESSED, screenshot)
     key = cv2.waitKey(context.config.debug.wait_key_milliseconds)
     context.should_close = should_close(key, DEBUG_WINDOWS)
