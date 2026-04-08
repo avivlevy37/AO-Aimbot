@@ -40,6 +40,7 @@ DEFAULT_CONFIG: dict[str, dict[str, object]] = {
         "MaxScale": 2.0,
         "ScalingSteps": 10,
         "ConfidenceThreshold": 0.6,
+        "CrosshairAsset": "crosshair.png",
         "CannyMinThreshold": 66,
         "CannyMaxThreshold": 200,
     },
@@ -126,6 +127,10 @@ def parse_config(config_path: Path | None = None) -> Config:
                     confidence=parser.getfloat(
                         "Runtime.CV.Templating",
                         "ConfidenceThreshold",
+                    ),
+                    crosshair_asset_name=parser.get(
+                        "Runtime.CV.Templating",
+                        "CrosshairAsset",
                     ),
                 ),
             ),

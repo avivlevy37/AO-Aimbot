@@ -16,6 +16,7 @@ class TemplatingConfig(BaseModel):
     max_scale: PositiveFloat
     steps: PositiveInt
     confidence: Fraction
+    crosshair_asset_name: str
 
     @model_validator(mode="after")
     def validate_resizing(self) -> Self:
