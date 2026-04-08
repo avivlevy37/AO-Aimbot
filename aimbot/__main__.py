@@ -10,7 +10,8 @@ from argcomplete import autocomplete
 from ultralytics.engine.results import Results
 from ultralytics.models import YOLO
 
-from screenshot_tools.screenshots import screenshot_window
+from screenshot_tools import Capture
+from screenshot_tools.handles import WindowHandle
 
 from . import debug
 from .config import Config, parse_config
@@ -90,36 +91,43 @@ def main() -> None:
     icon_thread = Thread(target=icon.run, daemon=True)
     icon_thread.start()
 
-    while not context.should_close:
-        screenshot = screenshot_window(WINDOW_NAME)
-        if screenshot is None:
+    while True:
+        try:
+            handle = WindowHandle("Roblox")
+            break
+        except RuntimeError:
             logging.warning("Couldn't locate window: %s", WINDOW_NAME)
-            sleep(config.runtime.window_sleep)
-            continue
+    with Capture(handle) as capture:
+        while not context.should_close:
+            screenshot = next(capture)
+            if screenshot is None:
+                logging.warning("Empty frame received")
+                sleep(config.runtime.window_sleep)
+                continue
 
-        printed_waiting = False
-        while not any(context.modes.values()):
-            if not printed_waiting:
-                logging.info("All detection modes are currently disabled. "
-                             + "Waiting...")
-                printed_waiting = True
+            printed_waiting = False
+            while not any(context.modes.values()):
+                if not printed_waiting:
+                    logging.info("All detection modes are currently disabled. "
+                                 + "Waiting...")
+                    printed_waiting = True
+                sleep(config.runtime.interval_sleep)
+
+            if context.modes[EMode.AI]:
+                results: list[Results] | None = (
+                    model(screenshot) if model is not None else None
+                )
+                debug.show_model_matches(context, screenshot, results)
+                if context.should_close:
+                    continue
+
+            if context.modes[EMode.CV]:
+                result = finder.identify_crosshair(screenshot)
+                debug.show_template_matches(context, screenshot, result)
+                if context.should_close:
+                    continue
+
             sleep(config.runtime.interval_sleep)
-
-        if context.modes[EMode.AI]:
-            results: list[Results] | None = (
-                model(screenshot) if model is not None else None
-            )
-            debug.show_model_matches(context, screenshot, results)
-            if context.should_close:
-                continue
-
-        if context.modes[EMode.CV]:
-            result = finder.identify_crosshair(screenshot)
-            debug.show_template_matches(context, screenshot, result)
-            if context.should_close:
-                continue
-
-        sleep(config.runtime.interval_sleep)
 
 
 if __name__ == "__main__":
