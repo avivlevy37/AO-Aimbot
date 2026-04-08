@@ -29,15 +29,6 @@ class CrosshairFinder:
     """A helper class identifying the crosshair on the screen using
     image processing."""
 
-    @staticmethod
-    def _get_edges(image: MatLike, config: Config) -> MatLike:
-        canny_config = config.runtime.cv.canny
-        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-        edges = cv2.Canny(
-            gray, canny_config.min_threshold, canny_config.max_threshold
-        )
-        return edges
-
     def __init__(self, config: Config) -> None:
         asset_dir = config.runtime.asset_dir
         self.config = config
