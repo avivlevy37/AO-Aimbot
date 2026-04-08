@@ -100,9 +100,8 @@ def main() -> None:
         printed_waiting = False
         while not any(context.modes.values()):
             if not printed_waiting:
-                logging.info(
-                    "All detection modes are currently disabled. Waiting...",
-                )
+                logging.info("All detection modes are currently disabled. "
+                             + "Waiting...")
                 printed_waiting = True
             sleep(config.runtime.interval_sleep)
 
