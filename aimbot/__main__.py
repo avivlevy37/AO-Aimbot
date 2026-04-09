@@ -7,9 +7,11 @@ from threading import Thread
 from time import sleep
 
 from argcomplete import autocomplete
+from pydirectinput import press
 from ultralytics.engine.results import Results
 from ultralytics.models import YOLO
 
+from enums import ECrosshair
 from screenshot_tools import Capture
 from screenshot_tools.handles import WindowHandle
 
@@ -97,12 +99,19 @@ def main() -> None:
             break
         except RuntimeError:
             logging.warning("Couldn't locate window: %s", WINDOW_NAME)
+            sleep(config.runtime.window_sleep)
+
     with Capture(handle) as capture:
+        should_sleep = False
         while not context.should_close:
+            if should_sleep:
+                sleep(config.runtime.interval_sleep)
+            else:
+                should_sleep = True
+
             screenshot = next(capture)
             if screenshot is None:
                 logging.warning("Empty frame received")
-                sleep(config.runtime.window_sleep)
                 continue
 
             printed_waiting = False
@@ -126,8 +135,11 @@ def main() -> None:
             if context.modes[EMode.CV]:
                 result = finder.identify_crosshair(screenshot)
                 debug.show_template_matches(context, screenshot, result)
-                if context.should_close:
+                if context.should_close or result is None:
                     continue
+                crosshair, _ = result
+                if crosshair == ECrosshair.AIMED:
+                    press('q')
 
             sleep(config.runtime.interval_sleep)
 
