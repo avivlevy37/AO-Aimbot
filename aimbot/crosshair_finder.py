@@ -75,11 +75,13 @@ class CrosshairFinder:
         center_x, center_y = center
         height, width, _ = template.shape
 
-        top = center_y - height // 2
-        bottom = center_y + height // 2
+        half_height = height // 2
+        top = center_y - half_height
+        bottom = center_y + half_height
 
-        left = center_x - width // 2
-        right = center_x + width // 2
+        half_weight = width // 2
+        left = center_x - half_weight
+        right = center_x + half_weight
 
         return image[top:bottom, left:right]
 
