@@ -55,9 +55,7 @@ def parse_config(config_path: Path | None = None) -> Config:
 
     path_entries = environ.get("AIMBOT_CONFIG_PATH", "").split(":")
     sources = [DEFAULT_CONFIG_PATH] + [
-        Path(path)
-        for path in path_entries
-        if path
+        Path(path) for path in path_entries if path
     ]
     parsed = parser.read(sources)
     if config_path is not None:

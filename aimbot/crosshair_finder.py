@@ -55,8 +55,8 @@ class CrosshairFinder:
 
     @staticmethod
     def _find_center_point(
-            top_left: Point,
-            template: MatLike,
+        top_left: Point,
+        template: MatLike,
     ) -> tuple[int, int]:
         top_left_x, top_left_y = top_left
         height, width, _ = template.shape
@@ -68,9 +68,9 @@ class CrosshairFinder:
 
     @staticmethod
     def _crop_match(
-            image: MatLike,
-            center: tuple[int, int],
-            template: MatLike,
+        image: MatLike,
+        center: tuple[int, int],
+        template: MatLike,
     ) -> MatLike:
         center_x, center_y = center
         height, width, _ = template.shape
@@ -91,9 +91,9 @@ class CrosshairFinder:
 
     @classmethod
     def _calculate_color_confidence(
-            cls,
-            crosshair_center: MatLike,
-            detected_center: MatLike,
+        cls,
+        crosshair_center: MatLike,
+        detected_center: MatLike,
     ) -> float:
         center_mean = cls._get_bgra_mean_pixel(crosshair_center)
         detected_mean = cls._get_bgra_mean_pixel(detected_center)
