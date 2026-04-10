@@ -6,6 +6,8 @@ from pathlib import Path
 from threading import Thread
 from time import sleep
 
+import heartrate
+import heartrate.files
 from argcomplete import autocomplete
 from pydirectinput import press
 from ultralytics.engine.results import Results
@@ -40,6 +42,10 @@ def parse_args() -> argparse.Namespace:
         "--config",
         type=Path,
         help="An additional config file (alongside ~/.ao-aimbot/config.ini)",
+    )
+    parser.add_argument(
+        "--profile",
+        action="store_true",
     )
     autocomplete(parser)
     return parser.parse_args()
@@ -88,6 +94,13 @@ def main() -> None:
         modes={mode: False for mode in EMode},
         log_level=args.log_level,
     )
+
+    if args.profile or context.is_debug:
+        heartrate.trace(
+            heartrate.files.all,
+            browser=True,
+            daemon=True,
+        )
 
     icon = create_icon(context)
     icon_thread = Thread(target=icon.run, daemon=True)
