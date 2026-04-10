@@ -51,7 +51,7 @@ class CrosshairFinder:
         mask = mask.astype(np.uint8) * np.iinfo(np.uint8).max
 
         self.gray_crosshair = gray_crosshair
-        self.crosshair_mask = mask
+        self.crosshair_mask: MatLike = cast(MatLike, mask)
 
         self.centers: dict[ECrosshair, MatLike] = {}
         for crosshair in ECrosshair:
