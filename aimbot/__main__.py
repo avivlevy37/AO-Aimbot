@@ -117,10 +117,11 @@ def main() -> None:
     fps = 0
 
     def _print_fps() -> None:
-        nonlocal fps
+        nonlocal context, fps
         while True:
             sleep(1)
-            logging.debug("FPS: %d", fps)
+            if any(context.modes.values()):
+                logging.debug("FPS: %d", fps)
             fps = 0
 
     fps_thread = Thread(target=_print_fps, daemon=True)
