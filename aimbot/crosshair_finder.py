@@ -6,8 +6,10 @@ from math import dist
 from typing import NamedTuple, cast
 
 import cv2
+import numpy as np
 from cv2.typing import MatLike, Point
 
+from enums import EChannelBGRA
 from .config import Config
 from .enums import EAxis, ECrosshair
 
@@ -43,7 +45,13 @@ class CrosshairFinder:
         assert crosshair_image is not None, crosshair_path
         assert crosshair_image.shape[EAxis.CHANNELS] == BGRA_CHANNELS
 
-        self.crosshair_image = crosshair_image
+        gray_crosshair = cv2.cvtColor(crosshair_image, cv2.COLOR_BGRA2GRAY)
+        crosshair_alpha = crosshair_image[:, :, EChannelBGRA.ALPHA]
+        mask = crosshair_alpha > 0
+        mask = mask.astype(np.uint8) * np.iinfo(np.uint8).max
+
+        self.gray_crosshair = gray_crosshair
+        self.crosshair_mask = mask
 
         self.centers: dict[ECrosshair, MatLike] = {}
         for crosshair in ECrosshair:
@@ -60,7 +68,7 @@ class CrosshairFinder:
         template: MatLike,
     ) -> tuple[int, int]:
         top_left_x, top_left_y = top_left
-        height, width, _ = template.shape
+        height, width = template.shape
 
         center_x = top_left_x + width // 2
         center_y = top_left_y + height // 2
@@ -119,22 +127,24 @@ class CrosshairFinder:
         :return: _description_
         """
         template_too_big = any(
-            self.crosshair_image.shape[axis] > image.shape[axis]
+            self.gray_crosshair.shape[axis] > image.shape[axis]
             for axis in (EAxis.Y, EAxis.X)
         )
         assert not template_too_big
 
-        colored_match = cv2.matchTemplate(
-            image,
-            self.crosshair_image,
+        grayscale = cv2.cvtColor(image, cv2.COLOR_BGRA2GRAY)
+        gray_match = cv2.matchTemplate(
+            grayscale,
+            self.gray_crosshair,
             cv2.TM_CCOEFF_NORMED,
+            mask=self.crosshair_mask,
         )
-        _, confidence, _, top_left = cv2.minMaxLoc(colored_match)
+        _, confidence, _, top_left = cv2.minMaxLoc(gray_match)
 
         if confidence < self.required_confidence:
             return None
 
-        center_point = self._find_center_point(top_left, self.crosshair_image)
+        center_point = self._find_center_point(top_left, self.gray_crosshair)
         crosshair_center = self.centers[crosshair]
         detected_center = self._crop_match(
             image,
