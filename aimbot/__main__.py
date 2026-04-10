@@ -128,7 +128,7 @@ def main() -> None:
             fps += 1
 
             printed_waiting = False
-            while not any(context.modes.values()):
+            while not any(context.modes.values()) and not context.should_close:
                 if not printed_waiting:
                     logging.info(
                         "All detection modes are currently disabled. "
@@ -136,6 +136,9 @@ def main() -> None:
                     )
                     printed_waiting = True
                 sleep(config.runtime.interval_sleep)
+
+            if context.should_close:
+                continue
 
             if context.modes[EMode.AI]:
                 results: list[Results] | None = (
