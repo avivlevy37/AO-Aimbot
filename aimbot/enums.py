@@ -13,14 +13,14 @@ class EAxis(IntEnum):
     COLOR = CHANNELS
 
 
-class EBgraChannel(IntEnum):
+class EChannelBGRA(IntEnum):
     """An enum class representing the indices of the different color
     channels of a BGRA pixel."""
 
-    BLUE = auto()
-    GREEN = auto()
-    RED = auto()
-    ALPHA = auto()
+    BLUE = 0
+    GREEN = 1
+    RED = 2
+    ALPHA = 3
 
 
 class EClass(StrEnum):
