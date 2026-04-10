@@ -101,6 +101,18 @@ def main() -> None:
             logging.warning("Couldn't locate window: %s", WINDOW_NAME)
             sleep(config.runtime.window_sleep)
 
+    fps = 0
+
+    def _print_fps() -> None:
+        nonlocal fps
+        while True:
+            sleep(1)
+            logging.debug("FPS: %d", fps)
+            fps = 0
+
+    fps_thread = Thread(target=_print_fps, daemon=True)
+    fps_thread.start()
+
     with Capture(handle) as capture:
         should_sleep = False
         while not context.should_close:
@@ -113,6 +125,7 @@ def main() -> None:
             if screenshot is None:
                 logging.warning("Empty frame received")
                 continue
+            fps += 1
 
             printed_waiting = False
             while not any(context.modes.values()):
