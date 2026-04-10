@@ -139,9 +139,7 @@ def main() -> None:
                     continue
                 crosshair, _ = result
                 if crosshair == ECrosshair.AIMED:
-                    press('q')
-
-            sleep(config.runtime.interval_sleep)
+                    press("q")
 
 
 if __name__ == "__main__":
