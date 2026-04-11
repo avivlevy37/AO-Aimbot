@@ -1,12 +1,14 @@
 """This module includes some debugging utilities."""
 
 import logging
+from pathlib import Path
 from typing import Iterable
 
 import cv2
-from cv2.typing import MatLike, Point
+from cv2.typing import MatLike
 from ultralytics.engine.results import Results
 
+from .crosshair_finder import CrosshairResult
 from .context import Context
 from .enums import EClass, ECrosshair, EWindowName
 
@@ -53,7 +55,7 @@ def show_model_matches(
     :param screenshot: The screenshot frame.
     :param results: The detection results as yielded by the model.
     """
-    if not context.is_debug or results is None:
+    if results is None:
         return
     for det in results:
         if det.boxes is None:
@@ -81,7 +83,7 @@ def show_model_matches(
 def show_template_matches(
     context: Context,
     screenshot: MatLike,
-    match: tuple[ECrosshair, Point] | None,
+    match: tuple[ECrosshair, CrosshairResult] | None,
 ) -> None:
     """Display where the crosshair was found using CV and template
     matching. Will update context to stop running, see should_close()
@@ -91,18 +93,32 @@ def show_template_matches(
     :param match: The result as returned by
         CrosshairFinder.identify_crosshair().
     """
-    if not context.is_debug:
-        return
     if match is not None:
-        crosshair, point = match
-        if crosshair == ECrosshair.AIMED:
-            logging.debug("Found aimed crosshair at: %s", point)
+        crosshair, result = match
+        crosshair_name = Path(crosshair).stem
+        logging.debug(
+            "Found %s crosshair at: %s",
+            crosshair_name,
+            result.point,
+        )
         screenshot = cv2.circle(
             screenshot,
-            point,
+            result.point,
             16,
             CROSSHAIR_TO_COLOR[crosshair],
             2,
+        )
+        x, y = result.point
+        y += 18
+        cv2.putText(
+            screenshot,
+            str(result.confidence),
+            (x, y),
+            cv2.FONT_HERSHEY_PLAIN,
+            1.0,
+            (0, 0, 0),
+            4,
+            cv2.LINE_AA,
         )
     cv2.imshow(EWindowName.PROCESSED, screenshot)
     key = cv2.waitKey(context.config.debug.wait_key_milliseconds)

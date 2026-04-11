@@ -160,14 +160,14 @@ class CrosshairFinder:
     def identify_crosshair(
         self,
         image: MatLike,
-    ) -> tuple[ECrosshair, Point] | None:
+    ) -> tuple[ECrosshair, CrosshairResult] | None:
         """Identify the crosshair in the image--among the registered
         crosshair types. It will choose the match of the highest
         confidence, but discard results with too low of a confidence--
         see the templating config.
 
         :param image: The image where to look.
-        :return: (crosshair, location) of the best match according to
+        :return: (crosshair, CrosshairResult) of the best match according to
             above filters, or None if neither passed the threshold.
         """
         results = {
@@ -181,4 +181,4 @@ class CrosshairFinder:
             results,
             key=lambda crosshair: results[crosshair].confidence,
         )
-        return most_confident, results[most_confident].point
+        return most_confident, results[most_confident]

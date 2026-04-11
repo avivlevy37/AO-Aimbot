@@ -163,13 +163,25 @@ def main() -> None:
                     continue
 
             if context.modes[EMode.CV]:
-                result = finder.identify_crosshair(screenshot)
-                debug.show_template_matches(context, screenshot, result)
-                if context.should_close or result is None:
+                if context.is_debug:
+                    identified = finder.identify_crosshair(screenshot)
+                    debug.show_template_matches(
+                        context,
+                        screenshot,
+                        identified,
+                    )
+                    if identified is None or context.should_close:
+                        continue
+                    crosshair, result = identified
+                else:
+                    crosshair = ECrosshair.AIMED
+                    result = finder.find_crosshair(screenshot, crosshair)
+                    if result is None:
+                        continue
+
+                if crosshair != ECrosshair.AIMED or result.confidence < 0.94:
                     continue
-                crosshair, _ = result
-                if crosshair == ECrosshair.AIMED:
-                    press("q")
+                press("q")
 
 
 if __name__ == "__main__":
