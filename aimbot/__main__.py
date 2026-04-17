@@ -13,7 +13,6 @@ from pydirectinput import press
 from ultralytics.engine.results import Results
 from ultralytics.models import YOLO
 
-from enums import ECrosshair
 from screenshot_tools import Capture
 from screenshot_tools.handles import WindowHandle
 
@@ -21,7 +20,7 @@ from . import debug
 from .config import Config, parse_config
 from .context import Context
 from .crosshair_finder import CrosshairFinder
-from .enums import EClass, EMode
+from .enums import EClass, ECrosshair, EMode
 from .icon import create_icon
 
 WINDOW_NAME = "Roblox"
