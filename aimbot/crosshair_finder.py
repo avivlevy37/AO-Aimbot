@@ -167,8 +167,9 @@ class CrosshairFinder:
         see the templating config.
 
         :param image: The image where to look.
-        :return: (crosshair, CrosshairResult) of the best match according to
-            above filters, or None if neither passed the threshold.
+        :return: (crosshair, CrosshairResult) of the best match
+            according to above filters, or None if neither passed the
+            threshold.
         """
         results = {
             crosshair: result
