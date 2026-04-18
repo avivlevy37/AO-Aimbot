@@ -49,4 +49,5 @@ class EWindowName(StrEnum):
     """An enum class representing different window names used throughout
     the program."""
 
-    PROCESSED = "Processed"
+    TEMPLATE_MATCHES = "Template Matches"
+    MODEL_MATCHES = "Model Matches"

@@ -15,7 +15,7 @@ from .enums import EClass, ECrosshair, EWindowName
 ESCAPE = 27
 STOP_KEYS = {ESCAPE, ord("q")}
 
-DEBUG_WINDOWS = (EWindowName.PROCESSED,)
+DEBUG_WINDOWS = (EWindowName.TEMPLATE_MATCHES, EWindowName.MODEL_MATCHES)
 
 AIMED_COLOR = (0, 0, 255)
 NEUTRAL_COLOR = (255, 128, 0)
@@ -75,7 +75,7 @@ def show_model_matches(
                 (x2, y2),
                 (0, 0, 255),
             )
-    cv2.imshow(EWindowName.PROCESSED, screenshot)
+    cv2.imshow(EWindowName.MODEL_MATCHES, screenshot)
     key = cv2.waitKey(context.config.debug.wait_key_milliseconds)
     context.should_close = should_close(key, DEBUG_WINDOWS)
 
@@ -120,6 +120,6 @@ def show_template_matches(
             4,
             cv2.LINE_AA,
         )
-    cv2.imshow(EWindowName.PROCESSED, screenshot)
+    cv2.imshow(EWindowName.TEMPLATE_MATCHES, screenshot)
     key = cv2.waitKey(context.config.debug.wait_key_milliseconds)
     context.should_close = should_close(key, DEBUG_WINDOWS)
