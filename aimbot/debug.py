@@ -8,8 +8,8 @@ import cv2
 from cv2.typing import MatLike
 from ultralytics.engine.results import Results
 
-from .crosshair_finder import CrosshairResult
 from .context import Context
+from .crosshair_finder import CrosshairResult
 from .enums import EClass, ECrosshair, EWindowName
 
 ESCAPE = 27
