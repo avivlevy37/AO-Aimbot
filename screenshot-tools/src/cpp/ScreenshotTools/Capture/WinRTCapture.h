@@ -29,6 +29,8 @@ namespace ScreenshotTools::Capture {
             handlerLock.unlock();
         }
 
+        bool IsSessionActive() const { return static_cast<bool>(m_session); }
+
     protected:
         virtual void OnFrame(const winrt::Windows::Graphics::SizeInt32 &size,
                              const D3D11_MAPPED_SUBRESOURCE &mapped) = 0;
