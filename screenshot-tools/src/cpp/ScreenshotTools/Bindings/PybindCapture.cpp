@@ -25,6 +25,9 @@ namespace ScreenshotTools::Bindings {
     }
 
     std::optional<PybindCapture::frame_t> PybindCapture::Next() {
+        if (!IsSessionActive())
+            throw std::runtime_error{"Tried to obtain frame, but there is no capture active!"};
+
         std::unique_lock lock{m_bufferMtx};
         m_bufferReadyCv.wait(lock);
 
