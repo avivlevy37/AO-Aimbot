@@ -1,8 +1,8 @@
 """A module containing the schema of the 'Runtime' section of the
 config."""
 
-from typing import Self
 from pathlib import Path
+from typing import Self
 
 from pydantic import BaseModel, NonNegativeFloat, model_validator
 
