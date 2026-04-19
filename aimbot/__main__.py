@@ -1,5 +1,9 @@
 """The entrypoint to this module."""
 
+from time import perf_counter
+
+started = perf_counter()
+
 import argparse
 import logging
 from pathlib import Path
@@ -10,6 +14,7 @@ import heartrate
 import heartrate.files
 import pyautogui as pg
 from argcomplete import autocomplete
+from colorama import Fore
 
 from screenshot_tools import Capture
 from screenshot_tools.handles import WindowHandle
@@ -154,8 +159,15 @@ def main() -> None:
 
         for thread in threads:
             thread.start()
-        context.events.stop.wait()
         del thread
+
+        startup_duration = perf_counter() - started
+        print(
+            f"{Fore.GREEN}Ready! Took {startup_duration:.2f}s to initialize."
+            + f"{Fore.RESET}",
+        )
+
+        context.events.stop.wait()
         del threads
 
 
