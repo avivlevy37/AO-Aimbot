@@ -185,9 +185,8 @@ class CrosshairFinder:
         :param image: The image where to look.
         :param center_point: Estimated location of the crosshair (based
             on cursor).
-        :return: (crosshair, confidence) of the best match
-            according to above filters, or None if neither passed the
-            threshold.
+        :return: (crosshair, confidence) of the best match according to
+            above filters, or None if neither passed the threshold.
         """
         results = {
             crosshair: result
