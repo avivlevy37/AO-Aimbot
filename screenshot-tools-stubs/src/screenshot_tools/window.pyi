@@ -1,3 +1,5 @@
+# pylint: disable=unused-argument
+
 from pyautogui import Point
 from pygetwindow import Window
 

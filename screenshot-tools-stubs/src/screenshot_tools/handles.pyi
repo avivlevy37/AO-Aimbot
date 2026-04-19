@@ -1,3 +1,5 @@
+# pylint: disable=unused-argument,super-init-not-called
+
 from ._handles import BaseHandle, MonitorHandle
 from ._handles import Point as _Point
 from ._handles import Rectangle as _Rectangle
@@ -9,11 +11,7 @@ class Point(_Point):
     x: int
     y: int
 
-    def __init__(  # pylint: disable=super-init-not-called
-        self,
-        x: int,  # pylint: disable=unused-argument
-        y: int,  # pylint: disable=unused-argument
-    ) -> None: ...
+    def __init__(self, x: int, y: int) -> None: ...
 
 class Rectangle(_Rectangle):
     top: int
@@ -21,10 +19,10 @@ class Rectangle(_Rectangle):
     bottom: int
     right: int
 
-    def __init__(  # pylint: disable=super-init-not-called
+    def __init__(
         self,
-        top: int,  # pylint: disable=unused-argument
-        left: int,  # pylint: disable=unused-argument
-        bottom: int,  # pylint: disable=unused-argument
-        right: int,  # pylint: disable=unused-argument
+        top: int,
+        left: int,
+        bottom: int,
+        right: int,
     ) -> None: ...

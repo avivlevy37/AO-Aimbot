@@ -1,4 +1,5 @@
-# pylint: disable=duplicate-code
+# pylint: disable=duplicate-code,unused-argument
+
 from typing import overload
 
 class Point:
@@ -24,7 +25,4 @@ class MonitorHandle(BaseHandle):
     def __init__(self, rectangle: Rectangle) -> None: ...
 
 class WindowHandle(BaseHandle):
-    def __init__(
-        self,
-        window_name: str,  # pylint: disable=unused-argument
-    ) -> None: ...
+    def __init__(self, window_name: str) -> None: ...
