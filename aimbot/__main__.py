@@ -47,6 +47,10 @@ def parse_args() -> argparse.Namespace:
         "--profile",
         action="store_true",
     )
+    parser.add_argument(
+        "--print-fps",
+        action="store_true",
+    )
     autocomplete(parser)
     return parser.parse_args()
 
@@ -142,9 +146,12 @@ def main() -> None:
                 },
                 daemon=True,
             ),
-            Thread(target=print_fps, args=(context,), daemon=True),
             Thread(target=icon.run, daemon=True),
         ]
+        if context.is_debug or args.print_fps:
+            thread = Thread(target=print_fps, args=(context,), daemon=True)
+            threads.append(thread)
+
         for thread in threads:
             thread.start()
         context.events.stop.wait()
