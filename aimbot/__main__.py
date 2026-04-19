@@ -1,4 +1,4 @@
-"""The entrypoint to this module."""
+# pylint: disable=ungrouped-imports,wrong-import-position
 
 from time import perf_counter
 
