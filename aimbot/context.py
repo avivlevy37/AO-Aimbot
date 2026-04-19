@@ -2,42 +2,32 @@
 function."""
 
 import logging
-from typing import Annotated
-
-from pydantic import AfterValidator, BaseModel
+from threading import Event
 
 from .config import Config
 from .enums import EMode
 
 
-def _validate_log_level(level_name: str) -> str:
-    """Ensure the level name is registered in the logging library.
-
-    :param level_name: The level name to validate.
-    :raises ValueError: If the level name is not in
-        logging.getLevelNamesMapping().
-    :return: The same value.
-    """
-    valid_names = list(logging.getLevelNamesMapping())
-    if not level_name in valid_names:
-        raise ValueError(
-            f"Invalid name {level_name!r}, " f"expected: {valid_names}",
-        )
-    return level_name
+class EventContext:
+    def __init__(self) -> None:
+        self.stop: Event = Event()
+        self.mode_set: Event = Event()  # cleared by mainloop()
 
 
-LogLevel = Annotated[str, AfterValidator(_validate_log_level)]
-
-
-class Context(BaseModel):
+class Context:
     """A class representing the data used by the Aimbot program to
     function."""
 
-    config: Config
-    is_ai_enabled: bool
-    modes: dict[EMode, bool]
-    log_level: LogLevel
-    should_close: bool = False
+    def __init__(self, config: Config, log_level: str) -> None:
+        self.config = config
+
+        self.modes: dict[EMode, bool] = {mode: False for mode in EMode}
+
+        assert log_level in logging.getLevelNamesMapping(), log_level
+        self.log_level = log_level
+
+        self.events: EventContext = EventContext()
+        self.fps: int = 0
 
     @property
     def is_debug(self) -> bool:

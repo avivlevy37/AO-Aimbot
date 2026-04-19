@@ -26,20 +26,21 @@ class Clicker(BaseAssistant):
                 context,
                 screenshot,
                 identified,
+                mouse,
             )
             if identified is None:
                 return
-            crosshair, result = identified
+            crosshair, confidence = identified
         else:
             crosshair = ECrosshair.AIMED
-            possible_result = self.finder.find_crosshair(
+            result = self.finder.find_crosshair(
                 screenshot,
                 crosshair,
                 mouse,
             )
-            if possible_result is None:
+            if result is None:
                 return
-            result = possible_result
-        if crosshair != ECrosshair.AIMED or result.confidence < 0.94:
+            confidence = result
+        if crosshair != ECrosshair.AIMED or confidence < 0.94:
             return
         press("q")

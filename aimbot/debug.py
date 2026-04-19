@@ -6,10 +6,10 @@ from typing import Iterable
 
 import cv2
 from cv2.typing import MatLike
+from pyautogui import Point
 from ultralytics.engine.results import Results
 
 from .context import Context
-from .crosshair_finder import CrosshairResult
 from .enums import EClass, ECrosshair, EWindowName
 
 ESCAPE = 27
@@ -77,13 +77,15 @@ def show_model_matches(
             )
     cv2.imshow(EWindowName.MODEL_MATCHES, screenshot)
     key = cv2.waitKey(context.config.debug.wait_key_milliseconds)
-    context.should_close = should_close(key, DEBUG_WINDOWS)
+    if should_close(key, [EWindowName.MODEL_MATCHES]):
+        context.events.stop.set()
 
 
 def show_template_matches(
     context: Context,
     screenshot: MatLike,
-    match: tuple[ECrosshair, CrosshairResult] | None,
+    match: tuple[ECrosshair, float] | None,
+    mouse: Point,
 ) -> None:
     """Display where the crosshair was found using CV and template
     matching. Will update context to stop running, see should_close()
@@ -92,34 +94,38 @@ def show_template_matches(
     :param screenshot: The most recent screenshot that was processed.
     :param match: The result as returned by
         CrosshairFinder.identify_crosshair().
+    :param mouse: Where the mouse currently is--where to mark the
+        circle.
     """
     if match is not None:
-        crosshair, result = match
+        crosshair, confidence = match
         crosshair_name = Path(crosshair).stem
         logging.debug(
             "Found %s crosshair at: %s",
             crosshair_name,
-            result.point,
+            mouse,
         )
+        x, y = mouse
+        x -= 8
         screenshot = cv2.circle(
             screenshot,
-            result.point,
+            (x, y),
             16,
             CROSSHAIR_TO_COLOR[crosshair],
             2,
         )
-        x, y = result.point
-        y += 18
+        x -= 25
+        y += 30
         cv2.putText(
             screenshot,
-            str(result.confidence),
+            f"{100 * confidence:.2f}%",
             (x, y),
             cv2.FONT_HERSHEY_PLAIN,
             1.0,
-            (0, 0, 0),
-            4,
-            cv2.LINE_AA,
+            (255, 255, 255),
+            1,
         )
     cv2.imshow(EWindowName.TEMPLATE_MATCHES, screenshot)
     key = cv2.waitKey(context.config.debug.wait_key_milliseconds)
-    context.should_close = should_close(key, DEBUG_WINDOWS)
+    if should_close(key, [EWindowName.TEMPLATE_MATCHES]):
+        context.events.stop.set()

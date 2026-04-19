@@ -1,31 +1,27 @@
 """A module containing the CrosshairFinder class helping in CV-based
 crosshair detection and auto-shooting."""
 
+import logging
 import os
-from math import dist
-from typing import NamedTuple, cast
+from math import ceil, dist
+from typing import Any, NamedTuple
 
 import cv2
 import numpy as np
 from cv2.typing import MatLike, Point
 
-from enums import EChannelBGRA
 from .config import Config
-from .enums import EAxis, ECrosshair
+from .enums import EAxis, EChannelBGRA, ECrosshair
 
+AnyShape = tuple[Any, ...]
+MeanBGRA = tuple[float, float, float, float]
+
+BGRA_CHANNELS = 4
 MAX_BGRA_DISTANCE = dist(
     (0, 0, 0, 0),
     (255, 255, 255, 255),
 )
-BGRA_CHANNELS = 4
-MeanBGRA = tuple[float, float, float, float]
-
-
-class CrosshairResult(NamedTuple):
-    """Represents what would be returned by _find_crosshair()."""
-
-    point: Point
-    confidence: float
+UINT8_MAX: np.uint8 = np.uint8(np.iinfo(np.uint8).max)
 
 
 class CrosshairFinder:
@@ -34,8 +30,10 @@ class CrosshairFinder:
 
     def __init__(self, config: Config) -> None:
         asset_dir = config.runtime.asset_dir
-        self.config = config
-        self.required_confidence = config.runtime.cv.templating.confidence
+        self.config: Config = config
+
+        required_confidence = config.runtime.cv.templating.confidence
+        self.required_confidence: float = required_confidence
 
         crosshair_path = os.path.join(
             asset_dir,
@@ -47,11 +45,14 @@ class CrosshairFinder:
 
         gray_crosshair = cv2.cvtColor(crosshair_image, cv2.COLOR_BGRA2GRAY)
         crosshair_alpha = crosshair_image[:, :, EChannelBGRA.ALPHA]
-        mask = crosshair_alpha > 0
-        mask = mask.astype(np.uint8) * np.iinfo(np.uint8).max
+        boolean_mask = crosshair_alpha > 0
+        mask = boolean_mask.astype(np.uint8) * UINT8_MAX
 
-        self.gray_crosshair = gray_crosshair
-        self.crosshair_mask: MatLike = cast(MatLike, mask)
+        self.gray_crosshair: MatLike = gray_crosshair
+        self.search_shape: tuple[int, ...] = tuple(
+            ceil(2.5 * dim) for dim in gray_crosshair.shape
+        )
+        self.crosshair_mask: MatLike = mask
 
         self.centers: dict[ECrosshair, MatLike] = {}
         for crosshair in ECrosshair:
@@ -76,13 +77,13 @@ class CrosshairFinder:
         return center_x, center_y
 
     @staticmethod
-    def _crop_match(
+    def _crop(
         image: MatLike,
-        center: tuple[int, int],
-        template: MatLike,
+        center: Point,
+        shape: tuple[int, ...],
     ) -> MatLike:
         center_x, center_y = center
-        height, width, _ = template.shape
+        height, width, *_ = shape
 
         top = center_y - height // 2
         bottom = top + height
@@ -95,11 +96,11 @@ class CrosshairFinder:
     @staticmethod
     def _get_bgra_mean_pixel(image: MatLike) -> MeanBGRA:
         flattened = image.reshape(-1, BGRA_CHANNELS)
-        mean = flattened.mean(axis=0)
-        return cast(MeanBGRA, mean)
+        mean: MeanBGRA = flattened.mean(axis=0)
+        return mean
 
     @classmethod
-    def _calculate_color_confidence(
+    def _calc_color_confidence(
         cls,
         crosshair_center: MatLike,
         detected_center: MatLike,
@@ -117,20 +118,36 @@ class CrosshairFinder:
     def find_crosshair(
         self,
         image: MatLike,
-        crosshair: ECrosshair,
-    ) -> CrosshairResult | None:
+        crosshair_type: ECrosshair,
+        center_point: Point,
+    ) -> float | None:
         """Find the crosshair image on the screen.
 
         :param image: The haystack in which to look for.
-        :param crosshair: The type of the crosshair to find (image
+        :param crosshair_type: The type of the crosshair to find (image
             template is derived).
-        :return: _description_
+        :param center_point: Estimated location of the crosshair (based
+            on cursor).
+        :return: Where and how confident the match is--or None if not
+            enough.
         """
+        image = self._crop(image, center_point, self.search_shape)
         template_too_big = any(
             self.gray_crosshair.shape[axis] > image.shape[axis]
             for axis in (EAxis.Y, EAxis.X)
         )
-        assert not template_too_big
+        if template_too_big:
+            logging.debug(
+                "Cropped image (%s) is too small for the crosshair (%s) to"
+                + " fit!",
+                *(
+                    "X".join(
+                        str(dim) for dim in (shape[EAxis.X], shape[EAxis.Y])
+                    )
+                    for shape in (image.shape, self.gray_crosshair.shape)
+                ),
+            )
+            return None
 
         grayscale = cv2.cvtColor(image, cv2.COLOR_BGRA2GRAY)
         gray_match = cv2.matchTemplate(
@@ -145,41 +162,49 @@ class CrosshairFinder:
             return None
 
         center_point = self._find_center_point(top_left, self.gray_crosshair)
-        crosshair_center = self.centers[crosshair]
-        detected_center = self._crop_match(
-            image,
-            center_point,
+        crosshair_center = self.centers[crosshair_type]
+        shape = crosshair_center.shape
+        center = self._crop(image, center_point, shape)
+
+        confidence = self._calc_color_confidence(
             crosshair_center,
+            center,
         )
-        confidence = self._calculate_color_confidence(
-            crosshair_center,
-            detected_center,
-        )
-        return CrosshairResult(center_point, confidence)
+        return confidence
 
     def identify_crosshair(
         self,
         image: MatLike,
-    ) -> tuple[ECrosshair, CrosshairResult] | None:
+        center_point: Point,
+    ) -> tuple[ECrosshair, float] | None:
         """Identify the crosshair in the image--among the registered
         crosshair types. It will choose the match of the highest
         confidence, but discard results with too low of a confidence--
         see the templating config.
 
         :param image: The image where to look.
-        :return: (crosshair, CrosshairResult) of the best match
+        :param center_point: Estimated location of the crosshair (based
+            on cursor).
+        :return: (crosshair, confidence) of the best match
             according to above filters, or None if neither passed the
             threshold.
         """
         results = {
             crosshair: result
             for crosshair in ECrosshair
-            if (result := self.find_crosshair(image, crosshair)) is not None
+            if (
+                result := self.find_crosshair(
+                    image,
+                    crosshair,
+                    center_point,
+                )
+            )
+            is not None
         }
         if not results:
             return None
         most_confident = max(
             results,
-            key=lambda crosshair: results[crosshair].confidence,
+            key=lambda crosshair: results[crosshair],
         )
         return most_confident, results[most_confident]

@@ -27,6 +27,8 @@ def _toggle_mode(
     :param mode: The mode whose state to toggle.
     """
     context.modes[mode] = not context.modes[mode]
+    if any(context.modes.values()):
+        context.events.mode_set.set()
 
 
 def _is_mode_checked(
@@ -49,14 +51,16 @@ def _quit(*_: tuple[Any, ...], context: Context) -> None:
     :param context: An object containing the runtime data of the
         program.
     """
-    context.should_close = True
+    context.events.stop.set()
 
 
-def create_menu(context: Context) -> Menu:
+def create_menu(context: Context, is_ai_supported: bool) -> Menu:
     """Create a menu for the system tray icon, containing the different
     detection modes.
 
     :param context: The runtime data of the program.
+    :param is_ai_supported: Whether to enable or disable the AI mode
+        toggle.
     :return: A Menu object containing the different interactable items.
     """
     ai_item, cv_item = (
@@ -67,7 +71,7 @@ def create_menu(context: Context) -> Menu:
         )
         for mode in (EMode.AI, EMode.CV)
     )
-    if not context.is_ai_enabled:
+    if not is_ai_supported:
         ai_item = MenuItem(
             text=EMode.AI,
             action=None,
@@ -77,10 +81,12 @@ def create_menu(context: Context) -> Menu:
     return Menu(ai_item, cv_item, exit_item)
 
 
-def create_icon(context: Context) -> Icon:
+def create_icon(context: Context, is_ai_supported: bool) -> Icon:
     """Create a system tray icon with a menu.
 
     :param context: The runtime data of the program.
+    :param is_ai_supported: Whether to enable or disable the AI mode
+        toggle.
     :return: An Icon object of an aimed crosshair with a toggle menu.
     """
     asset_dir = context.config.runtime.asset_dir
@@ -90,5 +96,5 @@ def create_icon(context: Context) -> Icon:
         name=SCRIPT_DIR.parent.name,
         icon=Image.open(icon_path),
         title="AO Aimbot",
-        menu=create_menu(context),
+        menu=create_menu(context, is_ai_supported),
     )
