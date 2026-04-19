@@ -68,6 +68,7 @@ class Capture:
         """
         Retrieve the latest frame captured.
 
+        :raises RuntimeError: If there's no active session.
         :return: The captured frame in BGRA format, or
                  `None` if unsuccessful.
         """

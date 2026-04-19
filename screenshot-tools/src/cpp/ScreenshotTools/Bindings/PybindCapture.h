@@ -34,6 +34,7 @@ namespace ScreenshotTools::Bindings {
         /**
          * Get the latest frame, if there is one.
          *
+         * @throws std::runtime_error If there's no capture session currently active.
          * @return A numpy array of std::uint8_t, or an empty one if there was no frame.
          */
         std::optional<frame_t> Next();
