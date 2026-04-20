@@ -22,6 +22,10 @@ concurrency:
   group: cpp-ci-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: pwsh
+
 env:
   VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/screenshot-tools/build/vcpkg_installed
   VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/screenshot-tools/build/vcpkg_installed,readwrite"
