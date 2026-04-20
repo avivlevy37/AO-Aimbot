@@ -26,13 +26,13 @@ env:
   VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/screenshot-tools/build/vcpkg_installed
   VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/screenshot-tools/build/vcpkg_installed,readwrite"
 
+defaults:
+  run:
+    shell: powershell
+
 jobs:
   build-cpp-core:
     runs-on: self-hosted
-
-    defaults:
-      run:
-        shell: powershell
 
     steps:
       - uses: actions/checkout@v5
@@ -44,8 +44,8 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
-            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
+            core.exportVariable('ACTIONS_CACHE_URL', 'http://localhost:3000/');
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', '${{ secrets.LOCAL_CACHE_TOKEN }}');
 
       - uses: ilammy/msvc-dev-cmd@v1
 
@@ -92,7 +92,6 @@ jobs:
           name: vcpkg-cache
           path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
           overwrite: true
-        continue-on-error: true
 
       - name: Lint C++ code
         uses: cpp-linter/cpp-linter-action@v2
@@ -143,7 +142,6 @@ jobs:
         with:
           name: vcpkg-cache
           path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
-        continue-on-error: true
 
       - uses: lukka/run-vcpkg@v11
         with:
