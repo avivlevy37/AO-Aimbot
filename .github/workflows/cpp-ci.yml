@@ -26,10 +26,6 @@ env:
   VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/screenshot-tools/build/vcpkg_installed
   VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/screenshot-tools/build/vcpkg_installed,readwrite"
 
-defaults:
-  run:
-    shell: powershell
-
 jobs:
   build-cpp-core:
     runs-on: self-hosted
