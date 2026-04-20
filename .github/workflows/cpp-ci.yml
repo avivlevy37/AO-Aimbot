@@ -30,6 +30,10 @@ jobs:
   build-cpp-core:
     runs-on: self-hosted
 
+    defaults:
+      run:
+        shell: powershell
+
     steps:
       - uses: actions/checkout@v5
         with:
