@@ -40,6 +40,8 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      - run: where pwsh
+
       - name: Export GitHub Actions cache environment variables
         uses: actions/github-script@v7
         with:
