@@ -57,12 +57,10 @@ jobs:
 
       - name: Install MinIO client
         run: |
-          if (-not (Get-Command mc -ErrorAction SilentlyContinue)) {
-            Invoke-WebRequest `
-              -Uri "https://dl.min.io/aistor/mc/release/windows-amd64/mc.exe" `
-              -OutFile "mc.exe"  
-          }
-          mc.exe alias set local `
+          Invoke-WebRequest `
+            -Uri "https://dl.min.io/aistor/mc/release/windows-amd64/mc.exe" `
+            -OutFile "mc.exe"  
+          .\mc.exe alias set local `
             "http://localhost:9000" `
             "$env:MINIO_ACCESS_KEY" `
             "$env:MINIO_SECRET_KEY"
@@ -77,7 +75,7 @@ jobs:
             -ItemType Directory `
             -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" `
             -Force
-          mc.exe mirror `
+          .\mc.exe mirror `
             "local/artifacts/vcpkg-cache" `
             "$env:VCPKG_DEFAULT_BINARY_CACHE"
         continue-on-error: true
@@ -97,7 +95,7 @@ jobs:
 
       - name: Push vcpkg cache
         run: |
-          mc.exe mirror `
+          .\mc.exe mirror `
             "$env:VCPKG_DEFAULT_BINARY_CACHE" `
             "local/artifacts/vcpkg-cache"
 
@@ -140,12 +138,10 @@ jobs:
 
       - name: Install MinIO client
         run: |
-          if (-not (Get-Command mc -ErrorAction SilentlyContinue)) {
-            Invoke-WebRequest `
-              -Uri "https://dl.min.io/aistor/mc/release/windows-amd64/mc.exe" `
-              -OutFile "mc.exe"  
-          }
-          mc.exe alias set local `
+          Invoke-WebRequest `
+            -Uri "https://dl.min.io/aistor/mc/release/windows-amd64/mc.exe" `
+            -OutFile "mc.exe"
+          .\mc.exe alias set local `
             "http://localhost:9000" `
             "$env:MINIO_ACCESS_KEY" `
             "$env:MINIO_SECRET_KEY"
@@ -159,7 +155,7 @@ jobs:
             -ItemType Directory `
             -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" `
             -Force
-          mc.exe mirror `
+          .\mc.exe mirror `
             "local/artifacts/vcpkg-cache" `
             "$env:VCPKG_DEFAULT_BINARY_CACHE"
 
