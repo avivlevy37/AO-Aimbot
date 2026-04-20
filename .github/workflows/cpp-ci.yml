@@ -34,7 +34,8 @@ env:
 
 jobs:
   build-cpp-core:
-    runs-on: self-hosted
+    runs-on:
+      labels: ["self-hosted", "cpp-core"]
 
     steps:
       - uses: actions/checkout@v5
@@ -117,7 +118,8 @@ jobs:
 
   python-wheel:
     needs: build-cpp-core
-    runs-on: windows-latest
+    runs-on:
+      labels: ["self-hosted", "python-wheel"]
 
     strategy:
       fail-fast: false
