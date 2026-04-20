@@ -27,6 +27,8 @@ defaults:
     shell: pwsh
 
 env:
+  ACTIONS_CACHE_URL: http://localhost:3000/
+  ACTIONS_RUNTIME_TOKEN: ${{ secrets.LOCAL_CACHE_TOKEN }}
   VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/screenshot-tools/build/vcpkg_installed
   VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/screenshot-tools/build/vcpkg_installed,readwrite"
 
@@ -39,15 +41,6 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
-
-      - run: where pwsh
-
-      - name: Export GitHub Actions cache environment variables
-        uses: actions/github-script@v7
-        with:
-          script: |
-            core.exportVariable('ACTIONS_CACHE_URL', 'http://localhost:3000/');
-            core.exportVariable('ACTIONS_RUNTIME_TOKEN', "${{ secrets.LOCAL_CACHE_TOKEN }}");
 
       - uses: ilammy/msvc-dev-cmd@v1
 
@@ -130,13 +123,6 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
-
-      - name: Export GitHub Actions cache environment variables
-        uses: actions/github-script@v7
-        with:
-          script: |
-            core.exportVariable('ACTIONS_CACHE_URL', 'http://localhost:3000/');
-            core.exportVariable('ACTIONS_RUNTIME_TOKEN', "${{ secrets.LOCAL_CACHE_TOKEN }}");
 
       - uses: ilammy/msvc-dev-cmd@v1
 
