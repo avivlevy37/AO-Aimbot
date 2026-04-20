@@ -61,6 +61,8 @@ jobs:
           name: vcpkg-cache
           path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
         continue-on-error: true
+        env:
+          ACTIONS_RUNTIME_URL: ${{ env.ACTIONS_CACHE_URL }}
 
       - name: Ensure vcpkg cache exists
         run: |
@@ -87,6 +89,8 @@ jobs:
           name: vcpkg-cache
           path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
           overwrite: true
+        env:
+          ACTIONS_RUNTIME_URL: ${{ env.ACTIONS_CACHE_URL }}
 
       - name: Lint C++ code
         uses: cpp-linter/cpp-linter-action@v2
@@ -130,6 +134,8 @@ jobs:
         with:
           name: vcpkg-cache
           path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+        env:
+          ACTIONS_RUNTIME_URL: ${{ env.ACTIONS_CACHE_URL }}
 
       - uses: lukka/run-vcpkg@v11
         with:
