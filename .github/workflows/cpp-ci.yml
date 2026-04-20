@@ -87,7 +87,6 @@ jobs:
           name: vcpkg-cache
           path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
           overwrite: true
-        continue-on-error: true
 
       - name: Lint C++ code
         uses: cpp-linter/cpp-linter-action@v2
@@ -131,7 +130,6 @@ jobs:
         with:
           name: vcpkg-cache
           path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
-        continue-on-error: true
 
       - uses: lukka/run-vcpkg@v11
         with:
