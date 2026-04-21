@@ -12,7 +12,9 @@ from ..base import BaseAssistant
 
 class Clicker(BaseAssistant):
     def __init__(self, config: Config):
-        self.finder = CrosshairFinder(config)
+        self.finder: CrosshairFinder = CrosshairFinder(config)
+        template_config = config.runtime.cv.templating
+        self.required_confidence: float = template_config.color_confidence
 
     def assist(
         self,
@@ -20,6 +22,9 @@ class Clicker(BaseAssistant):
         screenshot: MatLike,
         mouse: Point,
     ) -> None:
+        crosshair: ECrosshair
+        confidence: float
+
         if context.is_debug:
             identified = self.finder.identify_crosshair(screenshot, mouse)
             show_template_matches(
@@ -41,6 +46,8 @@ class Clicker(BaseAssistant):
             if result is None:
                 return
             confidence = result
-        if crosshair != ECrosshair.AIMED or confidence < 0.94:
+
+        confident: bool = confidence >= self.required_confidence
+        if crosshair != ECrosshair.AIMED or not confident:
             return
         press("q")

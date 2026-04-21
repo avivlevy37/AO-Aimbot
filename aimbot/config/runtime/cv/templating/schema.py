@@ -10,5 +10,6 @@ class TemplatingConfig(BaseModel):
     """A model representing the 'Runtime.CV.TemplateMatching' section of
     the config."""
 
-    confidence: Fraction
+    template_confidence: Fraction
+    color_confidence: Fraction
     crosshair_asset_name: str

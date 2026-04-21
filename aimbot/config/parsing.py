@@ -31,7 +31,8 @@ DEFAULT_CONFIG: dict[str, dict[str, object]] = {
         "DetectionClasses": ",".join([EClass.HUMANOID]),
     },
     "Runtime.CV.Templating": {
-        "ConfidenceThreshold": 0.6,
+        "TemplateConfidenceThreshold": 0.6,
+        "ColorConfidenceThreshold": 0.9,
         "CrosshairAsset": "crosshair.png",
     },
 }
@@ -86,9 +87,13 @@ def parse_config(config_path: Path | None = None) -> Config:
             ),
             cv=CVConfig(
                 templating=TemplatingConfig(
-                    confidence=parser.getfloat(
+                    template_confidence=parser.getfloat(
                         "Runtime.CV.Templating",
-                        "ConfidenceThreshold",
+                        "TemplateConfidenceThreshold",
+                    ),
+                    color_confidence=parser.getfloat(
+                        "Runtime.CV.Templating",
+                        "ColorConfidenceThreshold",
                     ),
                     crosshair_asset_name=parser.get(
                         "Runtime.CV.Templating",
