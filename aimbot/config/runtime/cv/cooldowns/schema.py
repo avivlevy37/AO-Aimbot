@@ -2,6 +2,7 @@ from pydantic import BaseModel, NonNegativeFloat
 
 from .enums import EAbility
 
+
 class CooldownConfig(BaseModel):
     q: NonNegativeFloat
     e: NonNegativeFloat
