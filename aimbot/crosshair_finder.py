@@ -32,7 +32,7 @@ class CrosshairFinder:
         asset_dir = config.runtime.asset_dir
         self.config: Config = config
 
-        required_confidence = config.runtime.cv.templating.confidence
+        required_confidence = config.runtime.cv.templating.template_confidence
         self.required_confidence: float = required_confidence
 
         crosshair_path = os.path.join(
