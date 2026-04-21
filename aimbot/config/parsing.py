@@ -101,8 +101,14 @@ def parse_config(config_path: Path | None = None) -> Config:
                     ),
                 ),
             ),
-            interval_sleep=parser.getfloat("Runtime", "IntervalInSeconds"),
-            window_sleep=parser.getfloat("Runtime", "SleepIfWindowNotFound"),
+            interval_sleep=parser.getfloat(
+                "Runtime",
+                "IntervalInSeconds",
+            ),
+            window_sleep=parser.getfloat(
+                "Runtime",
+                "SleepIfWindowNotFound",
+            ),
             asset_dir=parser.get("Runtime", "AssetDirectory"),
             icon_asset=parser.get("Runtime", "IconAsset"),
         ),
