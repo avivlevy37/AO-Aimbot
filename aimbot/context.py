@@ -5,8 +5,7 @@ import logging
 from threading import Event
 
 from .config import Config
-from .config.runtime.cv.cooldowns import EAbility
-from .enums import EMode
+from .enums import EAbility, EMode
 
 
 class EventContext:

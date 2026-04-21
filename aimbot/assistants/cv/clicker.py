@@ -5,11 +5,11 @@ from cv2.typing import MatLike
 from pyautogui import Point
 from pydirectinput import press
 
-from ...config.runtime.cv.cooldowns import CooldownConfig, EAbility
+from ...config.runtime.cv.cooldowns import CooldownConfig
 from ...context import Context
 from ...crosshair_finder import CrosshairFinder
 from ...debug import show_template_matches
-from ...enums import ECrosshair
+from ...enums import EAbility, ECrosshair
 from ..base import BaseAssistant
 
 

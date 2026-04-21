@@ -3,6 +3,20 @@
 from enum import IntEnum, StrEnum, auto
 
 
+class EAbility(StrEnum):
+    """An enum class with the different ability keys in Arcane
+    Odyssey."""
+
+    Q = auto()
+    E = auto()
+    R = auto()
+    F = auto()
+    Z = auto()
+    X = auto()
+    C = auto()
+    V = auto()
+
+
 class EAxis(IntEnum):
     """An enum class representing the indices of the different axes of
     OpenCV images."""

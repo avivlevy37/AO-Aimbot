@@ -1,6 +1,6 @@
 from pydantic import BaseModel, NonNegativeFloat
 
-from .enums import EAbility
+from .....enums import EAbility
 
 
 class CooldownConfig(BaseModel):
