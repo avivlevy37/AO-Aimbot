@@ -10,6 +10,7 @@ from .debug import DebugConfig
 from .runtime import RuntimeConfig
 from .runtime.ai import AIConfig
 from .runtime.cv import CVConfig
+from .runtime.cv.cooldowns import CooldownConfig
 from .runtime.cv.templating import TemplatingConfig
 from .schema import Config
 
@@ -29,6 +30,16 @@ DEFAULT_CONFIG: dict[str, dict[str, object]] = {
         "IsEnabled": True,
         "ModelName": "yolov8n.pt",
         "DetectionClasses": ",".join([EClass.HUMANOID]),
+    },
+    "Runtime.CV.ClickCooldowns": {
+        "Q": 0.0,
+        "E": 0.0,
+        "R": 0.0,
+        "F": 0.0,
+        "Z": 0.0,
+        "X": 0.0,
+        "C": 0.0,
+        "V": 0.0,
     },
     "Runtime.CV.Templating": {
         "TemplateConfidenceThreshold": 0.6,
@@ -86,6 +97,40 @@ def parse_config(config_path: Path | None = None) -> Config:
                 ).split(","),
             ),
             cv=CVConfig(
+                cooldowns=CooldownConfig(
+                    q=parser.getfloat(
+                        "Runtime.CV.ClickCooldowns",
+                        "Q",
+                    ),
+                    e=parser.getfloat(
+                        "Runtime.CV.ClickCooldowns",
+                        "E",
+                    ),
+                    r=parser.getfloat(
+                        "Runtime.CV.ClickCooldowns",
+                        "R",
+                    ),
+                    f=parser.getfloat(
+                        "Runtime.CV.ClickCooldowns",
+                        "F",
+                    ),
+                    z=parser.getfloat(
+                        "Runtime.CV.ClickCooldowns",
+                        "Z",
+                    ),
+                    x=parser.getfloat(
+                        "Runtime.CV.ClickCooldowns",
+                        "X",
+                    ),
+                    c=parser.getfloat(
+                        "Runtime.CV.ClickCooldowns",
+                        "C",
+                    ),
+                    v=parser.getfloat(
+                        "Runtime.CV.ClickCooldowns",
+                        "V",
+                    ),
+                ),
                 templating=TemplatingConfig(
                     template_confidence=parser.getfloat(
                         "Runtime.CV.Templating",
