@@ -11,7 +11,7 @@ from PIL import Image
 from pystray import Icon, Menu, MenuItem
 
 from .context import Context
-from .enums import ECrosshair, EMode
+from .enums import EAbility, EMode
 
 SCRIPT_DIR = Path(__file__).parent
 
@@ -45,6 +45,23 @@ def _is_mode_checked(
     return context.modes[mode]
 
 
+def _toggle_ability(
+    *_: tuple[Any, ...],
+    context: Context,
+    ability: EAbility,
+) -> None:
+    is_enabled = context.enabled_abilities[ability]
+    context.enabled_abilities[ability] = not is_enabled
+
+
+def _is_ability_checked(
+    *_: tuple[Any, ...],
+    context: Context,
+    ability: EAbility,
+) -> bool:
+    return context.enabled_abilities[ability]
+
+
 def _quit(*_: tuple[Any, ...], context: Context) -> None:
     """Mark in the context that the program should be terminated.
 
@@ -65,11 +82,14 @@ def create_menu(context: Context, is_ai_supported: bool) -> Menu:
     """
     ai_item, cv_item = (
         MenuItem(
-            text=mode,
+            text=desc,
             action=partial(_toggle_mode, context=context, mode=mode),
             checked=partial(_is_mode_checked, context=context, mode=mode),
         )
-        for mode in (EMode.AI, EMode.CV)
+        for mode, desc in {
+            EMode.AI: str(EMode.AI),
+            EMode.CV: "Enable",
+        }.items()
     )
     if not is_ai_supported:
         ai_item = MenuItem(
@@ -77,8 +97,33 @@ def create_menu(context: Context, is_ai_supported: bool) -> Menu:
             action=None,
             enabled=False,
         )
-    exit_item = MenuItem(text="Quit", action=partial(_quit, context=context))
-    return Menu(ai_item, cv_item, exit_item)
+    ability_items = (
+        MenuItem(
+            text=str(ability).upper(),
+            action=partial(_toggle_ability, context=context, ability=ability),
+            checked=partial(_is_ability_checked,
+                            context=context,
+                            ability=ability),
+            enabled=lambda _: context.modes[EMode.CV],
+        )
+        for ability in EAbility
+    )
+    return Menu(
+        ai_item,
+        MenuItem(
+            text=EMode.CV,
+            action=Menu(
+                cv_item,
+                Menu.SEPARATOR,
+                *ability_items,
+            ),
+        ),
+        Menu.SEPARATOR,
+        MenuItem(
+            text="Quit",
+            action=partial(_quit, context=context),
+        ),
+    )
 
 
 def create_icon(context: Context, is_ai_supported: bool) -> Icon:
