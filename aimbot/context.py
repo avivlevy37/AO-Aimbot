@@ -5,6 +5,7 @@ import logging
 from threading import Event
 
 from .config import Config
+from .config.runtime.cv.cooldowns import EAbility
 from .enums import EMode
 
 
@@ -22,6 +23,9 @@ class Context:
         self.config = config
 
         self.modes: dict[EMode, bool] = {mode: False for mode in EMode}
+        self.enabled_abilities: dict[EAbility, bool] = {
+            ability: False for ability in EAbility
+        }
 
         assert log_level in logging.getLevelNamesMapping(), log_level
         self.log_level = log_level

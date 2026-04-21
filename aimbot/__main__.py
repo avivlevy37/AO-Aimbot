@@ -132,7 +132,7 @@ def main() -> None:
     model = try_load_model(config)
     context = Context(config, args.log_level)
 
-    assistants: Assistants = {EMode.CV: Clicker(config)}
+    assistants: Assistants = {EMode.CV: Clicker(context)}
     if is_ai_enabled := model is not None:
         assistants[EMode.AI] = Snapper(model)
 

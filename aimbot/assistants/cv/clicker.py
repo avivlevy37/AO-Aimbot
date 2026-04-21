@@ -1,8 +1,11 @@
+from time import perf_counter
+from typing import Generator
+
 from cv2.typing import MatLike
 from pyautogui import Point
 from pydirectinput import press
 
-from ...config import Config
+from ...config.runtime.cv.cooldowns import CooldownConfig, EAbility
 from ...context import Context
 from ...crosshair_finder import CrosshairFinder
 from ...debug import show_template_matches
@@ -11,10 +14,46 @@ from ..base import BaseAssistant
 
 
 class Clicker(BaseAssistant):
-    def __init__(self, config: Config):
-        self.finder: CrosshairFinder = CrosshairFinder(config)
-        template_config = config.runtime.cv.templating
+    @staticmethod
+    def _iter_abilities(
+        context: Context,
+        only_active: bool = True,
+    ) -> Generator[EAbility, None, None]:
+        for ability in EAbility:
+            if only_active and not context.enabled_abilities[ability]:
+                continue
+            yield ability
+
+    @classmethod
+    def _iter_abilities_inf(
+        cls,
+        context: Context,
+        only_active: bool = True,
+    ) -> Generator[EAbility, None, None]:
+        while True:
+            yield from cls._iter_abilities(context, only_active)
+
+    def __init__(self, context: Context) -> None:
+        self.finder: CrosshairFinder = CrosshairFinder(context.config)
+
+        template_config = context.config.runtime.cv.templating
         self.required_confidence: float = template_config.color_confidence
+        cooldown_config = context.config.runtime.cv.cooldowns
+        self.cooldown_config: CooldownConfig = cooldown_config
+
+        self.ability_iterator = self._iter_abilities_inf(context)
+        self.last_cast: dict[EAbility, float] = {}
+
+    def cast(self) -> None:
+        for _ in EAbility:  # Cycle through all abilities but not indefinitely
+            ability = next(self.ability_iterator)
+            cooldown: float = getattr(self.cooldown_config, ability)
+            now = perf_counter()
+            if now - self.last_cast.get(ability, now) < cooldown:
+                continue
+            press(ability)
+            self.last_cast[ability] = perf_counter()
+            return
 
     def assist(
         self,
@@ -50,4 +89,4 @@ class Clicker(BaseAssistant):
         confident: bool = confidence >= self.required_confidence
         if crosshair != ECrosshair.AIMED or not confident:
             return
-        press("q")
+        self.cast()
