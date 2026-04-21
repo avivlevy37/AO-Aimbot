@@ -132,6 +132,10 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
       - uses: ilammy/msvc-dev-cmd@v1
 
       - name: Install MinIO client
@@ -171,7 +175,7 @@ jobs:
 
       - name: Build pybind11 modules
         run: |
-          py -${{ matrix.python-version }} -m pip install . `
+          python -m pip install . `
             --config-setting=build.verbose=true `
             --config-settings=cmake.args="--preset=windows-msvc-release" `
             --config-settings=cmake.define.SCREENSHOT_TOOLS_BUILD_PYTHON=ON `
