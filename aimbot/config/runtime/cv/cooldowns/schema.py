@@ -1,5 +1,6 @@
 from pydantic import BaseModel, NonNegativeFloat
 
+from .enums import EAbility
 
 class CooldownConfig(BaseModel):
     q: NonNegativeFloat
@@ -10,3 +11,8 @@ class CooldownConfig(BaseModel):
     x: NonNegativeFloat
     c: NonNegativeFloat
     v: NonNegativeFloat
+
+
+assert list(CooldownConfig.model_fields) == [
+    str(ability).lower() for ability in EAbility
+]
