@@ -101,9 +101,11 @@ def create_menu(context: Context, is_ai_supported: bool) -> Menu:
         MenuItem(
             text=str(ability).upper(),
             action=partial(_toggle_ability, context=context, ability=ability),
-            checked=partial(_is_ability_checked,
-                            context=context,
-                            ability=ability),
+            checked=partial(
+                _is_ability_checked,
+                context=context,
+                ability=ability,
+            ),
             enabled=lambda _: context.modes[EMode.CV],
         )
         for ability in EAbility
