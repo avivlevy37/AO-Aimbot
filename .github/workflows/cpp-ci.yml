@@ -57,13 +57,10 @@ jobs:
             ) }}
           restore-keys: ${{ runner.os }}-build-
 
-      - name: Install MinIO client
+      - name: Set up MinIO client
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          Invoke-WebRequest `
-            -Uri "https://dl.min.io/aistor/mc/release/windows-amd64/mc.exe" `
-            -OutFile "mc.exe"  
-          .\mc.exe alias set local `
+          minio alias set local `
             "http://localhost:9000" `
             "$env:MINIO_ACCESS_KEY" `
             "$env:MINIO_SECRET_KEY"
@@ -78,7 +75,7 @@ jobs:
             -ItemType Directory `
             -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" `
             -Force
-          .\mc.exe mirror `
+          minio mirror `
             "local/artifacts/vcpkg-cache" `
             "$env:VCPKG_DEFAULT_BINARY_CACHE"
         continue-on-error: true
@@ -99,7 +96,7 @@ jobs:
       - name: Push vcpkg cache
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          .\mc.exe mirror `
+          minio mirror `
             "$env:VCPKG_DEFAULT_BINARY_CACHE" `
             "local/artifacts/vcpkg-cache"
 
@@ -144,13 +141,10 @@ jobs:
           key: ${{ runner.os }}-build-py${{ matrix.python-version }}-${{ hashFiles('screenshot-tools/**') }}
           restore-keys: ${{ runner.os }}-build-py${{ matrix.python-version }}-
 
-      - name: Install MinIO client
+      - name: Set up MinIO client
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          Invoke-WebRequest `
-            -Uri "https://dl.min.io/aistor/mc/release/windows-amd64/mc.exe" `
-            -OutFile "mc.exe"
-          .\mc.exe alias set local `
+          minio alias set local `
             "http://localhost:9000" `
             "$env:MINIO_ACCESS_KEY" `
             "$env:MINIO_SECRET_KEY"
@@ -165,7 +159,7 @@ jobs:
             -ItemType Directory `
             -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" `
             -Force
-          .\mc.exe mirror `
+          minio mirror `
             "local/artifacts/vcpkg-cache" `
             "$env:VCPKG_DEFAULT_BINARY_CACHE"
 
