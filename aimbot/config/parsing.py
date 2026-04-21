@@ -20,8 +20,8 @@ DEFAULT_CONFIG: dict[str, dict[str, object]] = {
         "WaitKeyMilliseconds": 1,
     },
     "Runtime": {
-        "IntervalInSeconds": 0,
-        "SleepIfWindowNotFound": 2,
+        "IntervalInSeconds": 0.0,
+        "SleepIfWindowNotFound": 2.0,
         "AssetDirectory": str(SCRIPT_DIR.parent.parent / "assets"),
         "IconAsset": "icon.png",
     },
