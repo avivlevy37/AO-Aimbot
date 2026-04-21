@@ -46,6 +46,7 @@ jobs:
       - uses: ilammy/msvc-dev-cmd@v1
 
       - uses: actions/cache@v4
+        id: cache
         with:
           path: screenshot-tools/build
           key: ${{ runner.os }}-build-${{ hashFiles(
@@ -56,29 +57,16 @@ jobs:
             ) }}
           restore-keys: ${{ runner.os }}-build-
 
-      - name: Install MinIO client
-        run: |
-          Invoke-WebRequest `
-            -Uri "https://dl.min.io/aistor/mc/release/windows-amd64/mc.exe" `
-            -OutFile "mc.exe"  
-          .\mc.exe alias set local `
-            "http://localhost:9000" `
-            "$env:MINIO_ACCESS_KEY" `
-            "$env:MINIO_SECRET_KEY"
-        env:
-          MINIO_ACCESS_KEY: ${{ secrets.MINIO_ACCESS_KEY }}
-          MINIO_SECRET_KEY: ${{ secrets.MINIO_SECRET_KEY }}
-
-
       - name: Pull vcpkg cache
-        run: |
-          New-Item `
-            -ItemType Directory `
-            -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" `
-            -Force
-          .\mc.exe mirror `
-            "local/artifacts/vcpkg-cache" `
-            "$env:VCPKG_DEFAULT_BINARY_CACHE"
+        uses: lovellfelix/minio-deploy-action@v1
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          endpoint: http://localhost:9000
+          access_key: ${{ secrets.MINIO_ACCESS_KEY }}
+          secret_key: ${{ secrets.MINIO_SECRET_KEY }}
+          bucket: 'artifacts'
+          source_dir: '/vcpkg-cache'
+          target_dir: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
         continue-on-error: true
 
       - uses: lukka/run-vcpkg@v11
@@ -95,10 +83,15 @@ jobs:
         working-directory: ${{ github.workspace }}/screenshot-tools
 
       - name: Push vcpkg cache
-        run: |
-          .\mc.exe mirror `
-            "$env:VCPKG_DEFAULT_BINARY_CACHE" `
-            "local/artifacts/vcpkg-cache"
+        uses: lovellfelix/minio-deploy-action@v1
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          endpoint: http://localhost:9000
+          access_key: ${{ secrets.MINIO_ACCESS_KEY }}
+          secret_key: ${{ secrets.MINIO_SECRET_KEY }}
+          bucket: 'artifacts'
+          source_dir: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          target_dir: '/vcpkg-cache'
 
       - name: Lint C++ code
         uses: cpp-linter/cpp-linter-action@v2
@@ -134,40 +127,29 @@ jobs:
 
       - uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Install MinIO client
-        run: |
-          Invoke-WebRequest `
-            -Uri "https://dl.min.io/aistor/mc/release/windows-amd64/mc.exe" `
-            -OutFile "mc.exe"
-          .\mc.exe alias set local `
-            "http://localhost:9000" `
-            "$env:MINIO_ACCESS_KEY" `
-            "$env:MINIO_SECRET_KEY"
-        env:
-          MINIO_ACCESS_KEY: ${{ secrets.MINIO_ACCESS_KEY }}
-          MINIO_SECRET_KEY: ${{ secrets.MINIO_SECRET_KEY }}
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: screenshot-tools/build
+          key: ${{ runner.os }}-build-py${{ matrix.python-version }}-${{ hashFiles('screenshot-tools/**') }}
+          restore-keys: ${{ runner.os }}-build-py${{ matrix.python-version }}-
 
       - name: Pull vcpkg cache
-        run: |
-          New-Item `
-            -ItemType Directory `
-            -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" `
-            -Force
-          .\mc.exe mirror `
-            "local/artifacts/vcpkg-cache" `
-            "$env:VCPKG_DEFAULT_BINARY_CACHE"
+        uses: lovellfelix/minio-deploy-action@v1
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          endpoint: http://localhost:9000
+          access_key: ${{ secrets.MINIO_ACCESS_KEY }}
+          secret_key: ${{ secrets.MINIO_SECRET_KEY }}
+          bucket: 'artifacts'
+          source_dir: '/vcpkg-cache'
+          target_dir: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
 
       - uses: lukka/run-vcpkg@v11
         with:
           vcpkgDirectory: ${{ github.workspace}}/vcpkg
           binaryCachePath: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
           vcpkgJsonGlob: screenshot-tools/vcpkg.json
-
-      - uses: actions/cache@v4
-        with:
-          path: screenshot-tools/build
-          key: ${{ runner.os }}-build-py${{ matrix.python-version }}-${{ hashFiles('screenshot-tools/**') }}
-          restore-keys: ${{ runner.os }}-build-py${{ matrix.python-version }}-
 
       - name: Build pybind11 modules
         run: |
