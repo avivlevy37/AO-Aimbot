@@ -14,5 +14,5 @@ class CooldownConfig(BaseModel):
 
 
 assert list(CooldownConfig.model_fields) == [
-    str(ability).lower() for ability in EAbility
+    str(ability) for ability in EAbility
 ]
