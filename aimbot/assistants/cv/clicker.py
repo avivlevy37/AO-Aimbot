@@ -44,8 +44,9 @@ class Clicker(BaseAssistant):
         self.ability_iterator = self._iter_abilities_inf(context)
         self.last_cast: dict[EAbility, float] = {}
 
-    def cast(self) -> None:
-        for _ in EAbility:  # Cycle through all abilities but not indefinitely
+    def cast(self, context: Context) -> None:
+        # Cycle through all abilities but not indefinitely
+        for _ in list(self._iter_abilities(context)):
             ability = next(self.ability_iterator)
             cooldown: float = getattr(self.cooldown_config, ability)
             now = perf_counter()
@@ -89,4 +90,4 @@ class Clicker(BaseAssistant):
         confident: bool = confidence >= self.required_confidence
         if crosshair != ECrosshair.AIMED or not confident:
             return
-        self.cast()
+        self.cast(context)
