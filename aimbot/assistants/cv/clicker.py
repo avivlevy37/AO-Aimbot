@@ -46,14 +46,22 @@ class Clicker(BaseAssistant):
         self.ability_iterator = self._iter_abilities_inf(context)
         self.last_cast: dict[EAbility, float] = {}
 
+    def get_cooldown(self, ability: EAbility) -> float:
+        return getattr(self.cooldown_config, ability)
+
+    def is_ready(self, ability: EAbility) -> bool:
+        if ability not in self.last_cast:
+            return True
+        now = perf_counter()
+        cooldown = self.get_cooldown(ability)
+        return now - self.last_cast[ability] >= cooldown
+
     def cast(self) -> None:
         # Cycle through all abilities but not indefinitely
         active_abilities = list(self._iter_abilities(self.context))
         for _ in active_abilities:
             ability = next(self.ability_iterator)
-            cooldown: float = getattr(self.cooldown_config, ability)
-            now = perf_counter()
-            if now - self.last_cast.get(ability, now) < cooldown:
+            if not self.is_ready(ability):
                 continue
             press(ability)
             self.last_cast[ability] = perf_counter()
