@@ -120,7 +120,7 @@ def mainloop(
             if not context.modes[mode]:
                 continue
             assistant = assistants[mode]
-            assistant.assist(context, screenshot, mouse_position)
+            assistant.assist(screenshot, mouse_position)
 
 
 def main() -> None:
@@ -134,7 +134,7 @@ def main() -> None:
 
     assistants: Assistants = {EMode.CV: Clicker(context)}
     if is_ai_enabled := model is not None:
-        assistants[EMode.AI] = Snapper(model)
+        assistants[EMode.AI] = Snapper(context, model)
 
     icon = create_icon(context, is_ai_enabled)
     handle = try_get_handle(

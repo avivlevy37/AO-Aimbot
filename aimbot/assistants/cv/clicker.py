@@ -36,6 +36,8 @@ class Clicker(BaseAssistant):
     def __init__(self, context: Context) -> None:
         self.finder: CrosshairFinder = CrosshairFinder(context.config)
 
+        self.context: Context = context
+
         template_config = context.config.runtime.cv.templating
         self.required_confidence: float = template_config.color_confidence
         cooldown_config = context.config.runtime.cv.cooldowns
@@ -44,9 +46,10 @@ class Clicker(BaseAssistant):
         self.ability_iterator = self._iter_abilities_inf(context)
         self.last_cast: dict[EAbility, float] = {}
 
-    def cast(self, context: Context) -> None:
+    def cast(self) -> None:
         # Cycle through all abilities but not indefinitely
-        for _ in list(self._iter_abilities(context)):
+        active_abilities = list(self._iter_abilities(self.context))
+        for _ in active_abilities:
             ability = next(self.ability_iterator)
             cooldown: float = getattr(self.cooldown_config, ability)
             now = perf_counter()
@@ -58,17 +61,16 @@ class Clicker(BaseAssistant):
 
     def assist(
         self,
-        context: Context,
         screenshot: MatLike,
         mouse: Point,
     ) -> None:
         crosshair: ECrosshair
         confidence: float
 
-        if context.is_debug:
+        if self.context.is_debug:
             identified = self.finder.identify_crosshair(screenshot, mouse)
             show_template_matches(
-                context,
+                self.context,
                 screenshot,
                 identified,
                 mouse,
@@ -90,4 +92,4 @@ class Clicker(BaseAssistant):
         confident: bool = confidence >= self.required_confidence
         if crosshair != ECrosshair.AIMED or not confident:
             return
-        self.cast(context)
+        self.cast()

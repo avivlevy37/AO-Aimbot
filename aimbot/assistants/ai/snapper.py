@@ -9,15 +9,15 @@ from ..base import BaseAssistant
 
 
 class Snapper(BaseAssistant):
-    def __init__(self, model: YOLO):
+    def __init__(self, context: Context, model: YOLO):
+        self.context: Context = context
         self.model: YOLO = model
 
     def assist(
         self,
-        context: Context,
         screenshot: MatLike,
         mouse: Point,
     ) -> None:
         results: list[Results] = self.model.predict(screenshot)
-        if context.is_debug:
-            show_model_matches(context, screenshot, results)
+        if self.context.is_debug:
+            show_model_matches(self.context, screenshot, results)
