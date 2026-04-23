@@ -57,14 +57,29 @@ class Clicker(BaseAssistant):
         return now - self.last_cast[ability] >= cooldown
 
     def cast(self) -> None:
+        now = perf_counter()
+        for ability in EAbility:
+            cooldown = getattr(self.cooldown_config, ability)
+            elapsed = now - self.last_cast.get(ability, now)
+            remaining = max(0.0, cooldown - elapsed)
+            # TODO: Change to cooldown UNTIL
+            with self.context.lock:
+                self.context.overlay.cooldown_remaining[ability] = remaining
+
         # Cycle through all abilities but not indefinitely
         active_abilities = list(self._iter_abilities(self.context))
         for _ in active_abilities:
-            ability = next(self.ability_iterator)
-            if not self.is_ready(ability):
+            ability = self.context.overlay.ability_to_cast or next(self.ability_iterator)
+            if self.is_ready(ability):
                 continue
             press(ability)
             self.last_cast[ability] = perf_counter()
+
+            # TODO: Way too long...
+            with self.context.lock:
+                self.context.overlay.last_cast_ability = ability
+                self.context.overlay.ability_to_cast = self.context.overlay.next_cast_ability
+                self.context.overlay.next_cast_ability = next(self.ability_iterator)
             return
 
     def assist(
@@ -100,4 +115,5 @@ class Clicker(BaseAssistant):
         confident: bool = confidence >= self.required_confidence
         if crosshair != ECrosshair.AIMED or not confident:
             return
+        self.context.set_aim_feedback()
         self.cast()

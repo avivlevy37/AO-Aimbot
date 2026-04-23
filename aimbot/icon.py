@@ -3,9 +3,7 @@ Arcane Odyssey Aimbot program--including mode selection and exit
 options."""
 
 import os
-from functools import partial
 from pathlib import Path
-from typing import Any
 
 from PIL import Image
 from pystray import Icon, Menu, MenuItem
@@ -14,61 +12,6 @@ from .context import Context
 from .enums import EAbility, EMode
 
 SCRIPT_DIR = Path(__file__).parent
-
-
-def _toggle_mode(
-    *_: tuple[Any, ...],
-    context: Context,
-    mode: EMode,
-) -> None:
-    """Toggle whether an aimbot mode is active or disabled.
-
-    :param mode_context: A context of modes pointing to their activity.
-    :param mode: The mode whose state to toggle.
-    """
-    context.modes[mode] = not context.modes[mode]
-    if any(context.modes.values()):
-        context.events.mode_set.set()
-
-
-def _is_mode_checked(
-    *_: tuple[Any, ...],
-    context: Context,
-    mode: EMode,
-) -> bool:
-    """Check whether a mode is currently active.
-
-    :param modes: A context of modes pointing to their activity.
-    :param mode: The mode whose state to retrieve.
-    :return: Whether the mode is active or not.
-    """
-    return context.modes[mode]
-
-
-def _toggle_ability(
-    *_: tuple[Any, ...],
-    context: Context,
-    ability: EAbility,
-) -> None:
-    is_enabled = context.enabled_abilities[ability]
-    context.enabled_abilities[ability] = not is_enabled
-
-
-def _is_ability_checked(
-    *_: tuple[Any, ...],
-    context: Context,
-    ability: EAbility,
-) -> bool:
-    return context.enabled_abilities[ability]
-
-
-def _quit(*_: tuple[Any, ...], context: Context) -> None:
-    """Mark in the context that the program should be terminated.
-
-    :param context: An object containing the runtime data of the
-        program.
-    """
-    context.events.stop.set()
 
 
 def create_menu(context: Context, is_ai_supported: bool) -> Menu:
@@ -83,8 +26,8 @@ def create_menu(context: Context, is_ai_supported: bool) -> Menu:
     ai_item, cv_item = (
         MenuItem(
             text=desc,
-            action=partial(_toggle_mode, context=context, mode=mode),
-            checked=partial(_is_mode_checked, context=context, mode=mode),
+            action=lambda _: context.toggle_mode(mode),
+            checked=lambda _: context.modes[mode],
         )
         for mode, desc in {
             EMode.AI: str(EMode.AI),
@@ -100,12 +43,8 @@ def create_menu(context: Context, is_ai_supported: bool) -> Menu:
     ability_items = (
         MenuItem(
             text=str(ability).upper(),
-            action=partial(_toggle_ability, context=context, ability=ability),
-            checked=partial(
-                _is_ability_checked,
-                context=context,
-                ability=ability,
-            ),
+            action=lambda _: context.toggle_ability(ability),
+            checked=lambda _: context.enabled_abilities[ability],
             enabled=lambda _: context.modes[EMode.CV],
         )
         for ability in EAbility
@@ -123,7 +62,7 @@ def create_menu(context: Context, is_ai_supported: bool) -> Menu:
         Menu.SEPARATOR,
         MenuItem(
             text="Quit",
-            action=partial(_quit, context=context),
+            action=lambda _: context.events.stop.set(),
         ),
     )
 

@@ -12,6 +12,7 @@ from .runtime.ai import AIConfig
 from .runtime.cv import CVConfig
 from .runtime.cv.cooldowns import CooldownConfig
 from .runtime.cv.templating import TemplatingConfig
+from .runtime.overlay import OverlayConfig
 from .schema import Config
 
 SCRIPT_DIR = Path(__file__).parent
@@ -30,6 +31,12 @@ DEFAULT_CONFIG: dict[str, dict[str, object]] = {
         "IsEnabled": True,
         "ModelName": "yolov8n.pt",
         "DetectionClasses": ",".join([EClass.HUMANOID]),
+    },
+    "Runtime.Overlay": {
+        "ToggleMenuKey": "f10",
+        "RefreshIntervalInSeconds": 0.05,
+        "Opacity": 0.9,
+        "ClickHapticDuration": 1.2,
     },
     "Runtime.CV.ClickCooldowns": {
         "Q": 0.0,
@@ -149,6 +156,24 @@ def parse_config(config_path: Path | None = None) -> Config:
             interval_sleep=parser.getfloat(
                 "Runtime",
                 "IntervalInSeconds",
+            ),
+            overlay=OverlayConfig(
+                toggle_menu_key=parser.get(
+                    "Runtime.Overlay",
+                    "ToggleMenuKey",
+                ),
+                refresh_interval=parser.getfloat(
+                    "Runtime.Overlay",
+                    "RefreshIntervalInSeconds",
+                ),
+                opacity=parser.getfloat(
+                    "Runtime.Overlay",
+                    "Opacity",
+                ),
+                click_haptic_duration=parser.getfloat(
+                    "Runtime.Overlay",
+                    "ClickHapticDuration",
+                ),
             ),
             window_sleep=parser.getfloat(
                 "Runtime",
