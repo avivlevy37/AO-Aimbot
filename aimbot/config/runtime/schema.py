@@ -9,6 +9,7 @@ from pydantic import BaseModel, NonNegativeFloat, model_validator
 from ..types import DirPath
 from .ai import AIConfig
 from .cv import CVConfig
+from .overlay import OverlayConfig
 
 
 class RuntimeConfig(BaseModel):
@@ -16,10 +17,11 @@ class RuntimeConfig(BaseModel):
 
     ai: AIConfig
     cv: CVConfig
-    interval_sleep: NonNegativeFloat
-    window_sleep: NonNegativeFloat
+    overlay: OverlayConfig
     asset_dir: DirPath
     icon_asset: str
+    interval_sleep: NonNegativeFloat
+    window_sleep: NonNegativeFloat
 
     @model_validator(mode="after")
     def _validate_assets(self) -> Self:

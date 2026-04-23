@@ -27,6 +27,7 @@ from .context import Context
 from .enums import EMode
 from .fps import print_fps
 from .icon import create_icon
+from .overlay import OverlayManager
 
 Assistants = dict[EMode, BaseAssistant]
 WINDOW_NAME = "Roblox"
@@ -105,6 +106,9 @@ def mainloop(
             continue
         context.fps += 1
 
+        if context.overlay.is_menu_open:
+            continue
+
         if not any(context.modes.values()):
             logging.info(
                 "All detection modes are currently disabled. Waiting...",
@@ -137,6 +141,7 @@ def main() -> None:
         assistants[EMode.AI] = Snapper(context, model)
 
     icon = create_icon(context, is_ai_enabled)
+    overlay = OverlayManager(context)
     handle = try_get_handle(
         WINDOW_NAME,
         interval=config.runtime.window_sleep,
@@ -152,6 +157,7 @@ def main() -> None:
                 daemon=True,
             ),
             Thread(target=icon.run, daemon=True),
+            Thread(target=overlay.run, daemon=True),
         ]
         if context.is_debug or args.print_fps:
             thread = Thread(target=print_fps, args=(context,), daemon=True)
