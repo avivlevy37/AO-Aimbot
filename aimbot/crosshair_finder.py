@@ -4,7 +4,7 @@ crosshair detection and auto-shooting."""
 import logging
 import os
 from math import ceil, dist
-from typing import Any, NamedTuple
+from typing import Any
 
 import cv2
 import numpy as np
