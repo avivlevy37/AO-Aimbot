@@ -136,6 +136,11 @@ def main() -> None:
     if is_ai_enabled := model is not None:
         assistants[EMode.AI] = Snapper(context, model)
 
+    startup_duration = perf_counter() - started
+    print(
+        f"{Fore.GREEN}Ready! Took {startup_duration:.2f}s to initialize."
+        + f"{Fore.RESET}",
+    )
     icon = create_icon(context, is_ai_enabled)
     handle = try_get_handle(
         WINDOW_NAME,
@@ -160,12 +165,6 @@ def main() -> None:
         for thread in threads:
             thread.start()
         del thread
-
-        startup_duration = perf_counter() - started
-        print(
-            f"{Fore.GREEN}Ready! Took {startup_duration:.2f}s to initialize."
-            + f"{Fore.RESET}",
-        )
 
         context.events.stop.wait()
         del threads
