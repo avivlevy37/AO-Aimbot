@@ -18,7 +18,6 @@ from colorama import Fore
 
 from screenshot_tools import Capture
 from screenshot_tools.handles import WindowHandle
-from screenshot_tools.window import rel_to_window
 
 from .assistants import BaseAssistant, Clicker, Snapper
 from .assistants.ai import try_load_model
@@ -27,6 +26,7 @@ from .context import Context
 from .enums import EMode
 from .fps import print_fps
 from .icon import create_icon
+from .window import get_window, rel_to_window
 
 Assistants = dict[EMode, BaseAssistant]
 WINDOW_NAME = "Roblox"
@@ -93,12 +93,14 @@ def mainloop(
             daemon=True,
         )
 
+    window = get_window(WINDOW_NAME, verbose=True)
+    assert window is not None
     is_first_run = True
     while True:
         sleep(0 if is_first_run else context.config.runtime.interval_sleep)
         is_first_run = False
 
-        mouse_position = rel_to_window(pg.position(), WINDOW_NAME)
+        mouse_position = rel_to_window(pg.position(), window)
         screenshot = next(capture)
         if screenshot is None:
             logging.warning("Empty frame received")

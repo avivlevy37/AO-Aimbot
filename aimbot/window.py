@@ -17,24 +17,17 @@ def get_window(window_name: str, verbose: bool = False) -> Window | None:
     return window
 
 
-def _is_on_window(point: Point, window: Window) -> bool:
-    return (
+def is_on_window(point: Point, window: Window) -> bool:
+    result: bool = (
         window.left <= point.x <= window.right
         and window.top <= point.y <= window.bottom
         and window.isActive
     )
+    return result
 
 
-def is_on_window(point: Point, window_name: str) -> bool:
-    window = get_window(window_name, verbose=True)
-    if window is None:
-        return False
-    return _is_on_window(point, window)
-
-
-def rel_to_window(point: Point, window_name: str) -> Point | None:
-    window = get_window(window_name, verbose=True)
-    if window is None or not _is_on_window(point, window):
+def rel_to_window(point: Point, window: Window) -> Point | None:
+    if window is None or not is_on_window(point, window):
         return None
     x, y = point
     return Point(x - window.left, y - window.top)
