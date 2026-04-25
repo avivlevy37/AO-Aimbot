@@ -47,7 +47,8 @@ class Clicker(BaseAssistant):
         self.last_cast: dict[EAbility, float] = {}
 
     def get_cooldown(self, ability: EAbility) -> float:
-        return getattr(self.cooldown_config, ability)
+        cooldown: float = getattr(self.cooldown_config, ability)
+        return cooldown
 
     def is_ready(self, ability: EAbility) -> bool:
         if ability not in self.last_cast:
