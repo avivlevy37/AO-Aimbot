@@ -13,7 +13,7 @@ from ...enums import EAbility, ECrosshair
 from ..base import BaseAssistant
 
 
-class Clicker(BaseAssistant):
+class Clicker(BaseAssistant[MatLike]):
     @staticmethod
     def _iter_abilities(
         context: Context,

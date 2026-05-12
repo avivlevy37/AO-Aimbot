@@ -6,9 +6,11 @@ started = perf_counter()
 
 import argparse
 import logging
+from dataclasses import dataclass
 from pathlib import Path
 from threading import Thread
 from time import sleep
+from typing import Any
 
 import heartrate
 import heartrate.files
@@ -28,8 +30,23 @@ from .fps import print_fps
 from .icon import create_icon
 from .window import get_window, rel_to_window
 
-Assistants = dict[EMode, BaseAssistant]
 WINDOW_NAME = "Roblox"
+
+
+@dataclass
+class Assistants:
+    clicker: Clicker | None
+    snapper: Snapper | None
+
+    def __getitem__(self, item: EMode) -> BaseAssistant[Any]:
+        modes = {
+            EMode.AI: self.snapper,
+            EMode.CV: self.clicker,
+        }
+        assistant = modes[item]
+        if assistant is None:
+            raise KeyError(item)
+        return assistant
 
 
 def parse_args() -> argparse.Namespace:
@@ -101,6 +118,14 @@ def mainloop(
         is_first_run = False
 
         mouse_position = rel_to_window(pg.position(), window)
+        model_screenshot = pg.screenshot(
+            region=(
+                window.left,
+                window.top,
+                window.width,
+                window.height,
+            ),
+        )
         screenshot = next(capture)
         if screenshot is None:
             logging.warning("Empty frame received")
@@ -118,11 +143,14 @@ def mainloop(
         if mouse_position is None:
             continue
 
-        for mode in EMode:
+        for mode, image in (
+            (EMode.AI, model_screenshot),
+            (EMode.CV, screenshot),
+        ):
             if not context.modes[mode]:
                 continue
             assistant = assistants[mode]
-            assistant.assist(screenshot, mouse_position)
+            assistant.assist(image, mouse_position)
 
 
 def main() -> None:
@@ -134,9 +162,14 @@ def main() -> None:
     model = try_load_model(config)
     context = Context(config, args.log_level)
 
-    assistants: Assistants = {EMode.CV: Clicker(context)}
-    if is_ai_enabled := model is not None:
-        assistants[EMode.AI] = Snapper(context, model)
+    assistants = Assistants(
+        clicker=Clicker(context),
+        snapper=(
+            Snapper(context, model)
+            if (is_ai_enabled := model is not None)
+            else None
+        ),
+    )
 
     startup_duration = perf_counter() - started
     print(
