@@ -41,6 +41,7 @@ def main() -> None:
         imgsz=768,
         batch=16,
         device=0,
+        patience=30,
     )
 
 
