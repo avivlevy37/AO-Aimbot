@@ -3,4 +3,10 @@ train: train/images
 val: val/images
 
 names:
-  0: humanoid
+  0: ability chat
+  1: animal
+  2: chat
+  3: humanoid
+  4: me
+  5: party marker
+  6: title
