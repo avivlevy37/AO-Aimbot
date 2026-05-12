@@ -37,7 +37,7 @@ def main() -> None:
     model = YOLO(model_path or args.model_name)
     model.train(
         data=dataset_yaml,
-        epochs=300,
+        epochs=150,
         imgsz=768,
         batch=16,
         device=0,
