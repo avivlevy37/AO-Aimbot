@@ -21,9 +21,9 @@ def try_load_model(config: Config) -> YOLO | None:
     model_name = config.runtime.ai.model_name
     model = YOLO(asset_dir / model_name)
 
-    class_names = list(model.names.values())
-    valid_classes = [str(cls) for cls in EClass]
-    if class_names != valid_classes:
+    class_names = set(model.names.values())
+    valid_classes = {str(cls) for cls in EClass}
+    if not valid_classes <= class_names:
         logging.warning(
             "Disabling AI: Model %s "
             "seems to support %s, "
