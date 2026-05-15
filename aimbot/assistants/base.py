@@ -5,14 +5,14 @@ from cv2.typing import MatLike
 from PIL.Image import Image
 from pyautogui import Point
 
-ScreenshotType = TypeVar("ScreenshotType", bound=Image | MatLike)
+_ScreenshotT = TypeVar("_ScreenshotT", bound=Image | MatLike)
 
 
-class BaseAssistant(ABC, Generic[ScreenshotType]):
+class BaseAssistant(ABC, Generic[_ScreenshotT]):
     @abstractmethod
     def assist(
         self,
-        screenshot: ScreenshotType,
+        screenshot: _ScreenshotT,
         mouse: Point,
     ) -> None:
         pass
