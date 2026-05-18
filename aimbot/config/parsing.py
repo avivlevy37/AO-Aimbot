@@ -30,6 +30,7 @@ DEFAULT_CONFIG: dict[str, dict[str, object]] = {
         "IsEnabled": True,
         "ModelName": "yolov8n.pt",
         "DetectionClasses": ",".join([EClass.HUMANOID]),
+        "AutoSnapMaxDistancePixels": 50,
     },
     "Runtime.CV.ClickCooldowns": {
         "Q": 0.0,
@@ -95,6 +96,10 @@ def parse_config(config_path: Path | None = None) -> Config:
                     "Runtime.AI",
                     "DetectionClasses",
                 ).split(","),
+                max_auto_snap_distance=parser.getint(
+                    "Runtime.AI",
+                    "MaxAutoSnapDistancePixels",
+                ),
             ),
             cv=CVConfig(
                 cooldowns=CooldownConfig(
