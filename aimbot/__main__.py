@@ -17,6 +17,7 @@ import heartrate.files
 import pyautogui as pg
 from argcomplete import autocomplete
 from colorama import Fore
+from pygetwindow import Window
 
 from screenshot_tools import Capture
 from screenshot_tools.handles import WindowHandle
@@ -100,6 +101,7 @@ def try_get_handle(
 def mainloop(
     context: Context,
     capture: Capture,
+    window: Window,
     assistants: Assistants,
     profile: bool = False,
 ) -> None:
@@ -110,8 +112,6 @@ def mainloop(
             daemon=True,
         )
 
-    window = get_window(WINDOW_NAME, verbose=True)
-    assert window is not None
     is_first_run = True
     while True:
         sleep(0 if is_first_run else context.config.runtime.interval_sleep)
@@ -162,10 +162,11 @@ def main() -> None:
     model = try_load_model(config)
     context = Context(config, args.log_level)
 
+    assert (window := get_window(WINDOW_NAME, verbose=True)) is not None
     assistants = Assistants(
         clicker=Clicker(context),
         snapper=(
-            Snapper(context, model)
+            Snapper(context, model, window)
             if (is_ai_enabled := model is not None)
             else None
         ),
@@ -185,8 +186,11 @@ def main() -> None:
         threads = [
             Thread(
                 target=mainloop,
-                args=(context, capture, assistants),
                 kwargs={
+                    "context": context,
+                    "capture": capture,
+                    "window": window,
+                    "assistants": assistants,
                     "profile": args.profile or context.is_debug,
                 },
                 daemon=True,

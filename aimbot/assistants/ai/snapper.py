@@ -1,6 +1,7 @@
 from cv2.typing import MatLike
 from PIL.Image import Image
 from pyautogui import Point
+from pygetwindow import Window
 from ultralytics.engine.results import Results
 from ultralytics.models import YOLO
 
@@ -11,9 +12,10 @@ from ..base import BaseAssistant
 
 
 class Snapper(BaseAssistant[Image]):
-    def __init__(self, context: Context, model: YOLO):
+    def __init__(self, context: Context, model: YOLO, window: Window) -> None:
         self.context: Context = context
         self.model: YOLO = model
+        self.window: Window = window
 
     def assist(
         self,
