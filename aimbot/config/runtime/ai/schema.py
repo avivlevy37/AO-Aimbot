@@ -1,7 +1,7 @@
 """A module containing the schema of the 'Runtime.AI' section of the
 config."""
 
-from pydantic import BaseModel, NonNegativeInt
+from pydantic import BaseModel, NonNegativeFloat, NonNegativeInt
 
 from .types import DetectionClasses
 
@@ -13,3 +13,4 @@ class AIConfig(BaseModel):
     model_name: str
     detection_classes: DetectionClasses
     max_auto_snap_distance: NonNegativeInt
+    snap_drag_duration: NonNegativeFloat
